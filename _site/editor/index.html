@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191919">
+<!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>Editor 3D de ropa clásica | OpenLienzo</title>
+<meta name="generator" content="Jekyll v4.3.4" />
+<meta property="og:title" content="Editor 3D de ropa clásica" />
+<meta property="og:locale" content="es" />
+<meta name="description" content="Diseña ropa clásica para Roblox. Pinta sobre un maniquí 3D, combina tejidos y exporta tus prendas en PNG." />
+<meta name="twitter:description" property="og:description" content="Diseña ropa clásica para Roblox. Pinta sobre un maniquí 3D, combina tejidos y exporta tus prendas en PNG." />
+<link rel="canonical" href="http://localhost:8888/editor/" />
+<meta property="og:url" content="http://localhost:8888/editor/" />
+<meta property="og:site_name" content="OpenLienzo" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Editor 3D de ropa clásica" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"Diseña ropa clásica para Roblox. Pinta sobre un maniquí 3D, combina tejidos y exporta tus prendas en PNG.","headline":"Editor 3D de ropa clásica","url":"http://localhost:8888/editor/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/css/style.css">
+<script src="/assets/js/icons.js"></script>
+</head>
+<body data-inicio="/">
+<header>
+<button id="project" title="Proyecto"><i data-lucide="gem"></i><strong>OpenLienzo</strong><i data-lucide="chevron-down"></i></button>
+<label class="garment"><i id="pieceIcon" data-lucide="shirt"></i><select id="piece"><option>Camisa clásica</option><option>Pantalón clásico</option></select></label>
+<button id="saveFile" title="Guardar proyecto (Ctrl S)"><i data-lucide="save"></i><span></span></button><div class="spacer"></div>
+<button id="undo" title="Deshacer (Ctrl Z)"><i data-lucide="undo-2"></i></button><button id="redo" title="Rehacer (Ctrl Y)"><i data-lucide="redo-2"></i></button>
+<div class="spacer small"></div>
+<select id="work" title="Espacio de trabajo"><option>Esencial</option><option selected>Avanzado</option><option>Inmersivo</option></select><span id="draft"></span>
+<button id="settings" title="Maniquí"><i data-lucide="settings"></i></button>
+<button id="export"><i data-lucide="download"></i><span>Exportar PNG</span></button>
+<button id="moreExport" title="Exportar conjunto, materiales o maniquí" aria-label="Más exportaciones"><i data-lucide="chevron-down"></i></button></header>
+
+<main>
+<aside id="left">
+<button id="atelier"><i data-lucide="scissors"></i>Confección 3D</button><section id="tailorPanel"></section>
+<section><h2>Herramientas</h2><div id="tools">
+<button aria-label="Pincel" data-tool="brush" title="Pincel (B)"><i data-lucide="brush"></i><span>Pincel</span><small>B</small></button><button aria-label="Borrador" data-tool="eraser" title="Borrador (E)"><i data-lucide="eraser"></i><span>Borrador</span><small>E</small></button><button aria-label="Relleno" data-tool="paint-bucket" title="Relleno (G)"><i data-lucide="paint-bucket"></i><span>Relleno</span><small>G</small></button><button aria-label="Mover" data-tool="move" title="Mover (V)"><i data-lucide="move"></i><span>Mover</span><small>V</small></button><button aria-label="Texto" data-tool="type" title="Texto (T)"><i data-lucide="type"></i><span>Texto</span><small>T</small></button><button aria-label="Imagen" data-tool="image-plus" title="Imagen (I)"><i data-lucide="image-plus"></i><span>Imagen</span><small>I</small></button><button aria-label="Línea" data-tool="slash" title="Línea (L)"><i data-lucide="slash"></i><span>Línea</span><small>L</small></button><button aria-label="Elipse" data-tool="circle" title="Elipse (O)"><i data-lucide="circle"></i><span>Elipse</span><small>O</small></button><button aria-label="Rectángulo" data-tool="square" title="Rectángulo (R)"><i data-lucide="square"></i><span>Rectángulo</span><small>R</small></button><button aria-label="Degradado" data-tool="blend" title="Degradado (D)"><i data-lucide="blend"></i><span>Degradado</span><small>D</small></button><button aria-label="Lazo" data-tool="lasso" title="Lazo (Q)"><i data-lucide="lasso"></i><span>Lazo</span><small>Q</small></button><button aria-label="Cuentagotas" data-tool="pipette" title="Cuentagotas (C)"><i data-lucide="pipette"></i><span>Cuentagotas</span><small>C</small></button><button aria-label="Curva" data-tool="spline" title="Curva (U)"><i data-lucide="spline"></i><span>Curva</span><small>U</small></button><button aria-label="Varita" data-tool="wand-sparkles" title="Varita (W)"><i data-lucide="wand-sparkles"></i><span>Varita</span><small>W</small></button><button aria-label="Altura" data-tool="scan-line" title="Altura (A)"><i data-lucide="scan-line"></i><span>Altura</span><small>A</small></button><button aria-label="Pliegue" data-tool="fold-vertical" title="Pliegue (F)"><i data-lucide="fold-vertical"></i><span>Pliegue</span><small>F</small></button>
+</div>
+<div id="creative"><button id="directCut"><i data-lucide="scissors"></i>Corte 3D</button><button id="newRoute"><i data-lucide="route"></i>Recorrido</button><button id="accessory"><i data-lucide="gem"></i>Accesorios</button><button id="variants"><i data-lucide="swatch-book"></i>Vincular</button></div></section>
+<section id="colors"><h2>Color<button id="star" title="Guardar en favoritos"><i data-lucide="star"></i></button></h2>
+<canvas id="sv" width="440" height="440" aria-label="Círculo cromático"></canvas>
+<div class="row"><input type="button" data-tone id="color" value="#663044" aria-label="Color activo"><input id="hex" value="#663044" maxlength="7" aria-label="Código HEX"><button id="swap" title="Intercambiar colores"><i data-lucide="arrow-left-right"></i></button><input type="button" data-tone id="second" value="#ddd2c3" title="Segundo color"></div>
+<div id="shades"></div>
+<div class="row"><select id="collection" aria-label="Paleta"><option>Gótica</option><option>Favoritos</option><option>Recientes</option><option>Armonías</option></select><button id="mix" title="Mezclador RGB / HSL"><i data-lucide="sliders-horizontal"></i></button></div><div id="palette"></div><input type="file" id="sample" hidden accept="image/*">
+</section>
+<section id="zones"><h2>Selección<button id="unlock" title="Quitar selección"><i data-lucide="scan"></i></button></h2>
+<select id="zone" aria-label="Limitar pintura"></select>
+<div class="row"><input id="low" type="number" min="0" max="99" value="0" title="Altura inicial (%)"><span>–</span><input id="high" type="number" min="1" max="100" value="100" title="Altura final (%)"> %</div>
+<div class="row"><button id="fillZone">Rellenar selección</button><button id="selectMore" title="Editar selección"><i data-lucide="ellipsis"></i></button></div>
+</section>
+</aside>
+
+<article>
+<div id="stage">
+<canvas id="view"></canvas><div hidden id="cursor"></div>
+<div class="snap" id="snapx" hidden></div><div class="snap" id="snapy" hidden></div><div id="frame" hidden><button data-drag="size" title="Escalar"></button><button data-drag="size" title="Escalar"></button><button data-drag="size" title="Escalar"></button><button data-drag="size" title="Escalar"></button><button data-drag="width" title="Estirar"></button><button data-drag="turn" title="Girar"><i data-lucide="rotate-cw"></i></button><button data-drag="tilt" title="Inclinar"></button></div>
+<div id="quick" hidden><button data-cmd="duplicate" title="Duplicar"><i data-lucide="copy"></i></button><button data-cmd="flip" title="Reflejar"><i data-lucide="flip-horizontal-2"></i></button><button data-cmd="crop" title="Recortar"><i data-lucide="crop"></i></button><button data-cmd="remove" title="Eliminar"><i data-lucide="trash-2"></i></button></div>
+<div id="views"><select id="finishMode" aria-label="Acabado del visor"><option value="studio">Materiales</option><option value="png">PNG · Roblox</option></select><button id="review" title="Revisar prenda" aria-label="Revisar prenda"><i data-lucide="scan-eye"></i>Revisar</button><button title="Modelo 3D" data-mode="0"><i data-lucide="box"></i>R15 · 3D</button><button title="Plantilla 2D" data-mode="1"><i data-lucide="grid-2x2"></i>2D</button><button title="Vista dividida" data-mode="2"><i data-lucide="columns-2"></i></button></div>
+<div id="nav"><button title="Girar arriba" id="up">⌃</button><button title="Girar a la izquierda" id="prev">‹</button><button title="Restablecer vista" id="reset">F</button><button title="Girar a la derecha" id="next">›</button><button title="Girar abajo" id="down">⌄</button></div>
+<div id="hint"><span><i data-lucide="mouse"></i>Derecho · Girar</span><span><i data-lucide="zoom-in"></i>Rueda · Zoom</span><span><i data-lucide="hand"></i>Espacio · Mover</span></div>
+<div id="directBar" hidden><span id="directLabel"></span><button id="directUndo">Quitar punto</button><button id="directDone">Listo</button></div><div id="status"></div><div id="notice" role="status"></div>
+</div>
+<div id="shelf" hidden></div>
+<footer><button id="library"><i data-lucide="brush"></i>Pinceles<i data-lucide="chevron-up"></i></button><button id="cloth" title="Materiales"><i data-lucide="layers-2"></i><span>Tejidos</span></button>
+<button id="extract" title="Extraer paleta de imagen"><i data-lucide="palette"></i><span>Paletas</span></button><button id="wide" title="Modo inmersivo"><i data-lucide="maximize-2"></i></button><button id="minus" title="Alejar">−</button><button id="zoom" title="Restablecer cámara">100%</button><button id="plus" title="Acercar">+</button><button id="mobileTools">Herramientas</button><button id="mobileLayers">Ajustes</button></footer>
+</article>
+
+<aside id="right">
+<section id="options"></section><details id="mapUV"><summary>Mapa UV · 585 × 559</summary><section><h2>Plantilla UV<small>585 × 559 px</small></h2><canvas id="uv" width="1170" height="1118" title="Pintar sobre la plantilla"></canvas></section></details>
+<section><h2>Capas<button id="add" title="Nueva capa"><i data-lucide="plus"></i></button></h2>
+<select id="blend" aria-label="Modo de fusión"><option value="source-over">Normal</option><option value="multiply">Multiplicar</option><option value="screen">Trama</option><option value="overlay">Superponer</option><option value="soft-light">Luz suave</option></select><input type="search" id="findLayer" placeholder="Buscar capa o grupo" aria-label="Buscar capas"><div id="folders"></div><div id="layers"></div><div class="row" id="actions"></div><div id="layerOps"></div></section>
+</aside>
+
+</main>
+<input hidden id="tipFile" type="file" accept="image/*"><dialog id="modal"></dialog>
+<input hidden type="file" id="upload" accept="image/*"><input hidden type="file" id="open" accept=".openlienzo,.lienzo,application/json">
+
+<noscript>Activa JavaScript para editar prendas.</noscript>
+<script type="module" src="/assets/js/editor.js"></script>
+</body>
+</html>

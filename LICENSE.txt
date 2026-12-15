@@ -1,0 +1,7 @@
+OpenLienzo 1.0
+Este paquete no incluye una licencia de distribución pública para el código
+propio de OpenLienzo. El titular puede elegirla antes de distribuir el tema.
+
+Las dependencias conservan sus propias licencias. Consulta en assets/openlienzo/
+los archivos three-license.txt (Three.js), icons-license.txt (Lucide)
+y font-license.txt (Cormorant Garamond).

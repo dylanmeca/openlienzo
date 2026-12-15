@@ -1,0 +1,10 @@
+<header>
+<button id="project" title="Proyecto"><i data-lucide="gem"></i><strong>{{ site.openlienzo.nombre | default: 'OpenLienzo' | escape }}</strong><i data-lucide="chevron-down"></i></button>
+<label class="garment"><i id="pieceIcon" data-lucide="shirt"></i><select id="piece"><option>Camisa clásica</option><option>Pantalón clásico</option></select></label>
+<button id="saveFile" title="Guardar proyecto (Ctrl S)"><i data-lucide="save"></i><span></span></button><div class="spacer"></div>
+<button id="undo" title="Deshacer (Ctrl Z)"><i data-lucide="undo-2"></i></button><button id="redo" title="Rehacer (Ctrl Y)"><i data-lucide="redo-2"></i></button>
+<div class="spacer small"></div>
+<select id="work" title="Espacio de trabajo"><option>Esencial</option><option selected>Avanzado</option><option>Inmersivo</option></select><span id="draft"></span>
+<button id="settings" title="Maniquí"><i data-lucide="settings"></i></button>
+<button id="export"><i data-lucide="download"></i><span>Exportar PNG</span></button>
+<button id="moreExport" title="Exportar conjunto, materiales o maniquí" aria-label="Más exportaciones"><i data-lucide="chevron-down"></i></button></header>

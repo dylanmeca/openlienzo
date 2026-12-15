@@ -1,0 +1,16 @@
+title: OpenLienzo
+description: "Diseña ropa clásica para Roblox. Pinta sobre un maniquí 3D, combina tejidos y exporta tus prendas en PNG."
+lang: es
+url: "https://example.com"
+baseurl: ""
+openlienzo:
+  nombre: OpenLienzo
+  acento: "#dfb462"
+plugins:
+  - jekyll-seo-tag
+  - jekyll-include-cache
+  - jekyll-sitemap
+sass:
+  style: compressed
+  sourcemap: never
+exclude: [Gemfile, Gemfile.lock, LICENSE.txt, jekyll-theme-openlienzo.gemspec, "*.gem", vendor, .bundle]

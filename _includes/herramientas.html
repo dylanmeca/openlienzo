@@ -1,0 +1,18 @@
+<aside id="left">
+<button id="atelier"><i data-lucide="scissors"></i>Confección 3D</button><section id="tailorPanel"></section>
+<section><h2>Herramientas</h2><div id="tools">
+{% for item in site.data.editor.tools %}<button aria-label="{{item[1]}}" data-tool="{{item[0]}}" title="{{item[1]}} ({{item[2]}})"><i data-lucide="{{item[0]}}"></i><span>{{item[1]}}</span><small>{{item[2]}}</small></button>{% endfor %}
+</div>
+<div id="creative"><button id="directCut"><i data-lucide="scissors"></i>Corte 3D</button><button id="newRoute"><i data-lucide="route"></i>Recorrido</button><button id="accessory"><i data-lucide="gem"></i>Accesorios</button><button id="variants"><i data-lucide="swatch-book"></i>Vincular</button></div></section>
+<section id="colors"><h2>Color<button id="star" title="Guardar en favoritos"><i data-lucide="star"></i></button></h2>
+<canvas id="sv" width="440" height="440" aria-label="Círculo cromático"></canvas>
+<div class="row"><input type="button" data-tone id="color" value="#663044" aria-label="Color activo"><input id="hex" value="#663044" maxlength="7" aria-label="Código HEX"><button id="swap" title="Intercambiar colores"><i data-lucide="arrow-left-right"></i></button><input type="button" data-tone id="second" value="#ddd2c3" title="Segundo color"></div>
+<div id="shades"></div>
+<div class="row"><select id="collection" aria-label="Paleta"><option>Gótica</option><option>Favoritos</option><option>Recientes</option><option>Armonías</option></select><button id="mix" title="Mezclador RGB / HSL"><i data-lucide="sliders-horizontal"></i></button></div><div id="palette"></div><input type="file" id="sample" hidden accept="image/*">
+</section>
+<section id="zones"><h2>Selección<button id="unlock" title="Quitar selección"><i data-lucide="scan"></i></button></h2>
+<select id="zone" aria-label="Limitar pintura"></select>
+<div class="row"><input id="low" type="number" min="0" max="99" value="0" title="Altura inicial (%)"><span>–</span><input id="high" type="number" min="1" max="100" value="100" title="Altura final (%)"> %</div>
+<div class="row"><button id="fillZone">Rellenar selección</button><button id="selectMore" title="Editar selección"><i data-lucide="ellipsis"></i></button></div>
+</section>
+</aside>

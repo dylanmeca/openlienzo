@@ -1,0 +1,46 @@
+<figure aria-hidden="true">
+<svg viewBox="0 0 520 510" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" stroke="#888" opacity=".28"/></pattern>
+  <radialGradient id="fade"><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+  <mask id="edge"><circle cx="260" cy="255" r="255" fill="url(#fade)"/></mask>
+  <linearGradient id="cloth" x2=".85" y2=".55"><stop stop-color="#494949"/><stop offset=".34" stop-color="#303030"/><stop offset=".69" stop-color="#212122"/><stop offset="1" stop-color="#181819"/></linearGradient>
+  <linearGradient id="gold" x2="1" y2=".7"><stop stop-color="#966c35"/><stop offset=".35" stop-color="#ffe4a8"/><stop offset="1" stop-color="#ae813e"/></linearGradient>
+  <pattern id="woven" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 4 0" stroke="#fff" stroke-opacity=".07"/></pattern>
+  <path id="tee" d="M211 93Q255 123 309 93L391 119Q406 124 414 141L463 241 377 279 353 233 363 406Q263 432 157 406L167 233 143 279 57 241 106 141Q114 124 129 119Z"/>
+  <g id="sleeve">
+    <path d="M130 120Q173 136 167 233L143 279 57 241 106 141Q114 124 130 120Z" fill="#141416" opacity=".4"/>
+    <path d="M130 120Q173 136 167 233" stroke="#777" stroke-opacity=".6"/>
+    <path d="M69 218 154 256M65 226 151 264" stroke="url(#gold)" stroke-width="3"/>
+    <path d="M61 234 146 272" stroke="#ab9369" stroke-dasharray="3 3"/>
+    <path d="M169 208 171 151 193 178 174 165Z" fill="#111" opacity=".5"/>
+  </g>
+  <path id="spark" d="M0-20Q2-3 14 0Q2 2 0 20Q-2 2-14 0Q-2-3 0-20" fill="currentColor"/>
+</defs>
+<path fill="url(#grid)" mask="url(#edge)" d="M0 0H520V510H0Z"/>
+<g transform="rotate(-8 260 255)">
+  <use href="#tee" transform="translate(4 16)" fill="#080808" opacity=".5"/>
+  <use href="#tee" fill="url(#cloth)" stroke="#686665" stroke-width="1.5"/>
+  <use href="#sleeve"/><use href="#sleeve" transform="translate(520) scale(-1 1)"/>
+  <path d="M211 93Q251 74 309 93Q258 189 211 93Z" fill="#111" stroke="#646464"/>
+  <path d="M201 96C219 164 301 164 319 96" stroke="#171717" stroke-width="15"/>
+  <path d="M200 97C220 169 300 169 320 97" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M158 390Q262 416 362 390M158 394Q262 420 362 394" stroke="#818181" stroke-dasharray="3 3" opacity=".65"/>
+  <path d="M171 353 192 327 174 368 202 357 170 379M351 356 327 330 345 366 314 362 351 381" fill="#121212" opacity=".38"/>
+  <use href="#tee" fill="url(#woven)"/>
+  <g transform="translate(260 263)">
+    <g stroke="url(#gold)" stroke-width="1.5">
+      <circle r="53"/><circle r="57" stroke-dasharray="1 4"/>
+      <path d="M-42-42 42 42M42-42-42 42M0-78 47 0 0 78-47 0Z"/>
+    </g>
+    <path d="M0-87 11-13 69 0 11 13 0 87-11 13-69 0-11-13Z" fill="url(#gold)"/>
+    <path d="M0-63V0L9-10ZM0 63V0L-9 10ZM48 0H0L9 10ZM-48 0H0L-9-10Z" fill="#362e24"/>
+    <path d="M0-11 7 0 0 11-7 0Z" fill="#fff2ca"/>
+    <use href="#spark" transform="translate(-52 -55) scale(.6)"/><use href="#spark" transform="translate(52 55) scale(.65)"/>
+    <rect x="-81" y="-96" width="162" height="192" stroke="currentColor" stroke-dasharray="5 4" opacity=".7"/>
+    <path d="M-85-100h8v8h-8zM77-100h8v8h-8zM-85 92h8v8h-8zM77 92h8v8h-8z" fill="#171717" stroke="currentColor" stroke-width="2"/>
+  </g>
+  <path d="M333 351 350 405 359 386 381 382Z" fill="currentColor" stroke="#101010" stroke-width="4" stroke-linejoin="round"/>
+</g>
+</svg>
+</figure>

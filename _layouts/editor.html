@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'es' | escape }}">
+<head>
+{% include head.html %}
+<link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+<script src="{{ '/assets/js/icons.js' | relative_url }}"></script>
+</head>
+<body data-inicio="{{ '/' | relative_url }}">
+{% include cabecera.html %}
+<main>
+{% include herramientas.html %}
+{% include_cached lienzo.html %}
+{% include_cached capas.html %}
+</main>
+{% include_cached dialogos.html %}
+<noscript>Activa JavaScript para editar prendas.</noscript>
+<script type="module" src="{{ '/assets/js/editor.js' | relative_url }}"></script>
+</body>
+</html>
