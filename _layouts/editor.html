@@ -7,7 +7,8 @@
 </head>
 <body data-inicio="{{ '/' | relative_url }}">
 {% include cabecera.html %}
-<main>
+<main aria-labelledby="editor-titulo">
+<h1 id="editor-titulo" class="editor-sr-only">Editor 3D de ropa clásica para Roblox</h1>
 {% include herramientas.html %}
 {% include_cached lienzo.html %}
 {% include_cached capas.html %}

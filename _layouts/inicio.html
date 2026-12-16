@@ -10,6 +10,7 @@
   {{ site.openlienzo.nombre | default: 'OpenLienzo' | escape }}
 </header>
 <main>
+<div class="portada-inicio">
   <section>
     <h1>Diseña ropa<br>clásica para<br><em>Roblox.</em></h1>
     <p>Pinta sobre un maniquí 3D, combina tejidos y ajusta cada detalle. Exporta tus camisas y pantalones en PNG.</p>
@@ -17,6 +18,21 @@
     <small>Sin instalación ni registro</small>
   </section>
   {% include_cached muestra.html %}
+</div>
+<section class="guia-inicio" aria-labelledby="guia-titulo">
+  <h2 id="guia-titulo">Cómo crear ropa clásica para Roblox</h2>
+  <p>OpenLienzo es un editor 3D gratuito y de código abierto para diseñar camisas y pantalones clásicos desde el navegador, sin instalación ni registro.</p>
+  <ol>
+    <li><h3>Elige tu prenda</h3><p>Abre el editor y selecciona Camisa clásica o Pantalón clásico en la barra superior.</p></li>
+    <li><h3>Personaliza el diseño</h3><p>Pinta sobre el maniquí 3D, utiliza capas y herramientas de color, añade imágenes o texto y combina tejidos para conseguir el acabado que buscas.</p></li>
+    <li><h3>Exporta tu plantilla</h3><p>Usa Exportar PNG para descargar tu prenda en formato PNG de 585 × 559 píxeles. También puedes guardar tu proyecto para editarlo más adelante.</p></li>
+  </ol>
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Necesito instalar un programa?</summary><p>No. OpenLienzo funciona en el navegador. Necesitas tener JavaScript habilitado y un navegador compatible con WebGL.</p></details>
+  <details><summary>¿Puedo crear camisas y pantalones?</summary><p>Sí. El editor permite alternar entre ambos tipos de ropa clásica y exportar sus plantillas PNG por separado o como conjunto.</p></details>
+  <details><summary>¿OpenLienzo publica mis prendas en Roblox?</summary><p>No. El editor permite diseñarlas y descargarlas. La publicación se realiza por separado en Roblox, según sus requisitos y condiciones.</p></details>
+  <a class="guia-cta" href="{{ '/editor/' | relative_url }}">Crear ropa para Roblox</a>
+</section>
 </main>
 {% assign pie = site.openlienzo.footer %}
 <footer class="pie-inicio">
