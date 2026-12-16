@@ -27,3 +27,12 @@ figure svg{width:100%;display:block}
  figure{width:94%;align-self:center;margin-top:16px}
 }
 @media(max-height:540px) and (min-width:701px){header{height:64px}main{padding:8px 0}h1{font-size:clamp(36px,5.2vw,60px)}p{font-size:16px;margin:16px 0}figure{max-width:74vh;justify-self:center}small{display:none}}
+.pie-inicio{border-top:1px solid #303030;padding:32px 0 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.pie-marca{display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px;font-weight:700;letter-spacing:-1px}
+.pie-inicio p{margin:0;color:#aaa;font-size:14px;line-height:1.5;max-width:none}
+.pie-inicio nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 20px}
+.pie-inicio a{background:transparent;color:#aaa;font-size:14px;font-weight:400;gap:7px;padding:9px 4px;border-radius:8px}
+.pie-inicio a:hover{color:var(--oro);filter:none}
+.pie-inicio .pie-donar{border:1px solid #665333;color:var(--oro);padding:9px 12px;font-weight:600}
+.pie-inicio .pie-donar:hover{background:rgba(223,180,98,.08);border-color:var(--oro)}
+.pie-copyright{width:100%;border-top:1px solid #303030;padding-top:20px;margin-top:4px;color:#888;font-size:12px;line-height:1.5}
