@@ -6,6 +6,12 @@ baseurl: ""
 openlienzo:
   nombre: OpenLienzo
   acento: "#dfb462"
+  footer:
+    autor: "Dylan Meca"
+    eslogan: "Creatividad sin límites. Código abierto."
+    github: "https://github.com/dylanmeca/openlienzo"
+    licencia: "https://github.com/dylanmeca/openlienzo/blob/main/LICENSE"
+    donacion: "https://github.com/sponsors/dylanmeca"
 plugins:
   - jekyll-seo-tag
   - jekyll-include-cache
