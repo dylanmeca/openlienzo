@@ -1,0 +1,35 @@
+---
+layout: null
+permalink: /404.html
+sitemap: false
+---
+<!doctype html>
+<html lang="{{ site.lang | default: 'es' | escape }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <meta name="robots" content="noindex, follow">
+  <title>Página no encontrada | {{ site.openlienzo.nombre | default: 'OpenLienzo' | escape }}</title>
+  <link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/css/404.css' | relative_url }}">
+</head>
+<body>
+  <header>
+    <a class="marca" href="{{ '/' | relative_url }}">
+      <img src="{{ '/assets/icon.svg' | relative_url }}" alt="" width="44" height="44">
+      {{ site.openlienzo.nombre | default: 'OpenLienzo' | escape }}
+    </a>
+  </header>
+  <main aria-labelledby="titulo-error">
+    <span class="codigo" aria-hidden="true">404</span>
+    <h1 id="titulo-error">Página no encontrada.</h1>
+    <p>La página que buscas no existe o ha cambiado de dirección. Puedes volver al inicio o continuar creando en el editor.</p>
+    <nav aria-label="Opciones de navegación">
+      <a class="boton principal" href="{{ '/' | relative_url }}">Volver al inicio</a>
+      <a class="boton secundario" href="{{ '/editor/' | relative_url }}">Abrir editor <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+    </nav>
+  </main>
+  <footer>© {{ 'now' | date: '%Y' }} {{ site.openlienzo.footer.autor | default: site.author.name | escape }}</footer>
+</body>
+</html>
