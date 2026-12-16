@@ -11,7 +11,7 @@ openlienzo:
     eslogan: "Creatividad sin límites. Código abierto."
     github: "https://github.com/dylanmeca/openlienzo"
     licencia: "https://github.com/dylanmeca/openlienzo/blob/main/LICENSE"
-    donacion: "https://github.com/sponsors/dylanmeca"
+    donacion: "https://www.paypal.com/donate/?hosted_button_id=G4FEJFUYGJD4G"
 plugins:
   - jekyll-seo-tag
   - jekyll-include-cache
