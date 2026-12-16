@@ -16,7 +16,7 @@ social:
 twitter:
   card: summary_large_image
 # Descomenta y sustituye por el token de Google Search Console:
-# google_site_verification: "TOKEN"
+  google_site_verification: "lBg4RSX2hnEcxA7fWW46cux1hJYk1zvuvF55FjpzZYk"
 defaults:
   - scope:
       path: ""
