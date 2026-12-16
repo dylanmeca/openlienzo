@@ -1,6 +1,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#191919">
+{% if page.aplicacion_seo %}{% include aplicacion-seo.html %}{% endif %}
 {% seo %}
 {% if page.robots %}<meta name="robots" content="{{ page.robots | escape }}">{% endif %}
+<link rel="icon" href="{{ site.logo | relative_url }}" type="image/png" sizes="192x192">
 <link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">

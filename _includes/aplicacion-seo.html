@@ -1,0 +1,19 @@
+{% assign app = site.openlienzo.aplicacion %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "@id": {{ '/editor/#aplicacion' | absolute_url | jsonify }},
+  "name": {{ site.title | jsonify }},
+  "url": {{ '/editor/' | absolute_url | jsonify }},
+  "description": {{ site.description | jsonify }},
+  "applicationCategory": {{ app.categoria | jsonify }},
+  "operatingSystem": {{ app.sistema | jsonify }},
+  "inLanguage": {{ site.lang | jsonify }},
+  "image": {{ page.image.path | absolute_url | jsonify }},
+  "author": {"@type": "Person", "name": {{ site.author.name | jsonify }}, "url": {{ site.author.url | jsonify }}},
+  "license": {{ app.licencia | jsonify }},
+  "isAccessibleForFree": {% if app.precio == 0 %}true{% else %}false{% endif %},
+  "offers": {"@type": "Offer", "price": {{ app.precio | jsonify }}, "priceCurrency": {{ app.moneda | jsonify }}}
+}
+</script>
