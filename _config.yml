@@ -1,17 +1,57 @@
 title: OpenLienzo
-description: "Diseña ropa clásica para Roblox. Pinta sobre un maniquí 3D, combina tejidos y exporta tus prendas en PNG."
+tagline: "Editor 3D de ropa clásica para Roblox"
+description: "Crea camisas y pantalones clásicos para Roblox gratis con un editor 3D de código abierto. Diseña, pinta y exporta tus prendas en PNG."
 lang: es
+locale: es_PE
 url: "https://openlienzo.vercel.app"
 baseurl: ""
+author:
+  name: "Dylan Meca"
+  url: "https://github.com/dylanmeca"
+logo: /assets/icon.png
+social:
+  name: OpenLienzo
+  links:
+    - "https://github.com/dylanmeca/openlienzo"
+twitter:
+  card: summary_large_image
+# Descomenta y sustituye por el token de Google Search Console:
+# google_site_verification: "TOKEN"
+defaults:
+  - scope:
+      path: ""
+      type: pages
+    values:
+      image:
+        path: /assets/og.png
+        width: 1200
+        height: 630
+        alt: "OpenLienzo: editor 3D de ropa clásica para Roblox, con una camisa negra y dorada."
+  - scope:
+      path: index.html
+    values:
+      title: "Crea ropa para Roblox gratis en 3D"
+      description: "Diseña camisas y pantalones clásicos para Roblox con OpenLienzo. Pinta en 3D, combina tejidos y exporta en PNG gratis, sin instalar nada."
+  - scope:
+      path: editor.html
+    values:
+      title: "Editor 3D de camisas y pantalones para Roblox"
+      description: "Abre el editor de ropa clásica para Roblox: personaliza camisas y pantalones con pinceles, capas y tejidos, y exporta plantillas PNG de 585 × 559 px."
 openlienzo:
   nombre: OpenLienzo
   acento: "#dfb462"
   footer:
     autor: "Dylan Meca"
-    eslogan: "Creatividad sin límites. Código abierto."
+    eslogan: "Proyecto no afiliado a Roblox Corporation. Código abierto."
     github: "https://github.com/dylanmeca/openlienzo"
     licencia: "https://github.com/dylanmeca/openlienzo/blob/main/LICENSE"
-    donacion: "https://www.paypal.com/donate/?hosted_button_id=G4FEJFUYGJD4G"
+    donacion: "https://github.com/sponsors/dylanmeca"
+  aplicacion:
+    categoria: DesignApplication
+    sistema: "Navegador web"
+    precio: 0
+    moneda: USD
+    licencia: "https://www.gnu.org/licenses/lgpl-3.0.html"
 plugins:
   - jekyll-seo-tag
   - jekyll-include-cache
@@ -19,4 +59,4 @@ plugins:
 sass:
   style: compressed
   sourcemap: never
-exclude: [Gemfile, Gemfile.lock, LICENSE.txt, jekyll-theme-openlienzo.gemspec, "*.gem", vendor, .bundle]
+exclude: [Gemfile, Gemfile.lock, LICENSE.txt, README.md, jekyll-theme-openlienzo.gemspec, "*.gem", vendor, .bundle]
