@@ -32,19 +32,41 @@ export function selectColor(img,p,tolerance,global){
  for(let i=0;i<arr.length;i++)if(arr[i]===1)data.data[i*4+3]=255
  mc.putImageData(data,0,0);return m
 }
-// Compress adjacent equal spans before turning pixel selections into clip paths.
+// El visor traza esta ruta con una línea discontinua. Los bordes compartidos
+// por píxeles seleccionados deben quedar fuera de la ruta, incluso en diagonales.
 export function maskPath(m){
- const w=m.width,h=m.height,d=m.getContext('2d').getImageData(0,0,w,h).data,p=new Path2D()
- let prev=new Map()
- for(let y=0;y<=h;y++){
- let now=new Map()
- if(y<h)for(let x=0;x<w;){
- if(d[(y*w+x)*4+3]<128){x++;continue}
- let a=x;while(x<w&&d[(y*w+x)*4+3]>=128)x++
- let key=a+':'+x;now.set(key,prev.get(key)||[a,x,y])
+ const w=m.width,h=m.height,p=new Path2D(),stride=w+1
+ const data=m.getContext('2d').getImageData(0,0,w,h).data
+ // En cada vértice se registran las aristas que salen hacia la derecha,
+ // abajo, izquierda y arriba. El área seleccionada queda siempre a la derecha.
+ const edges=new Uint8Array(stride*(h+1)),step=[1,stride,-1,-stride]
+ for(let y=0;y<h;y++){
+  for(let x=0,i=y*w*4+3,v=y*stride;x<w;x++,i+=4,v++){
+   if(data[i]<128)continue
+   if(!y||data[i-w*4]<128)edges[v]|=1
+   if(x===w-1||data[i+4]<128)edges[v+1]|=2
+   if(y===h-1||data[i+w*4]<128)edges[v+stride+1]|=4
+   if(!x||data[i-4]<128)edges[v+stride]|=8
+  }
  }
- for(let [key,[a,b,t]] of prev)if(!now.has(key))p.rect(a/S,t/S,(b-a)/S,(y-t)/S)
- prev=now
+ // Seguir cada contorno cerrado, incluidos los huecos. En un contacto
+ // diagonal, girar a la derecha mantiene las dos regiones independientes.
+ for(let start=0;start<edges.length;start++){
+  while(edges[start]){
+   let v=start,dir=0
+   while(!(edges[v]&(1<<dir)))dir++
+   p.moveTo(v%stride/S,Math.floor(v/stride)/S)
+   for(;;){
+    edges[v]&=~(1<<dir)
+    v+=step[dir]
+    if(v===start)break
+    if(edges[v]&(1<<dir))continue
+    p.lineTo(v%stride/S,Math.floor(v/stride)/S)
+    const right=(dir+1)%4
+    dir=edges[v]&(1<<right)?right:(dir+3)%4
+   }
+   p.closePath()
+  }
  }
  return p
 }
