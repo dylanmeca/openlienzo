@@ -233,6 +233,13 @@ body.simple #layerOps.editable button:nth-child(n+4){display:none}
 #creative button{font-size:13px;gap:4px;border:$line;min-width:0;padding:4px}
 #creative svg{width:16px}
 #saveFile{font-size:13px;color:#ccc}
+#saveFile span{max-width:clamp(130px,15vw,230px);overflow:hidden;text-overflow:ellipsis}
+#modal #projectName{margin:0;flex:1}
+#modal .projectName{margin:8px 0 16px;color:#b6b6b6}
+#modal .projectName input{color:#f2f2f2}
+#modal #suggestName{width:auto;margin:0;padding:8px;color:#dfb462}
+#modal #saveProject{background:{{ site.openlienzo.acento | default: '#dfb462' }};color:#101010;font-weight:600}
+#modal .projectNote{display:block;color:#bbb;line-height:1.4;margin:8px 0 12px}
 #moreExport{padding:4px}
 #findLayer{width:100%;font-size:14px;margin:8px 0}
 #layers [hidden],#directBar[hidden],#pins [hidden]{display:none!important}
