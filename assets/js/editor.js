@@ -1,6 +1,8 @@
 import {atelier} from './sastreria.js'
 import {newName,cleanName,garmentName,projectBlob,outputs} from './entrega.js'
-import {writeOLTL,readOLTL,compact,asCanvas} from './oltl.js'
+import {writeOLTL,readOLTL} from './oltl.js'
+import {asCanvas} from './oltl-recursos.js'
+import {blank,activate,compact,beginStroke,recordPoint,finishStroke,vectorImage,symmetrical,fillFaces} from './oltl-dibujo.js'
 import {accessory} from './adornos.js'
 import {direct} from './directo.js'
 import {variants,colors,graded} from './tintes.js'
@@ -35,7 +37,6 @@ function say(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout((
 let docs,idx=0,tool='brush',mode=0,size=12,ink=1,scope=2,mirror=false,pose=.19,skin='#eee9e5',smile=true,history=[],future=[],uvMatrix,gesture,space=false,hue=0,sat=0,val=0
 const view=$('view'),uv=$('uv'),textures=[canvas(),canvas()],temp=canvas(),modal=$('modal')
 const doc=()=>docs[idx],layers=()=>doc().layers,L=()=>layers()[doc().sel]
-const blank=canvas()
 function layer(name,img=blank,x=W/2,y=H/2){return {name,img,x,y,k:1,a:0,alpha:1,visible:true,lock:false,flip:false}}
 
 function snapshot(){
@@ -47,11 +48,12 @@ function snapshot(){
 }
 function remember(stack){
  stack.push(snapshot())
- // Mantener los pasos recientes en lienzos y comprimir los anteriores.
+ // Los pasos antiguos pueden reconstruir las capas a partir de sus instrucciones.
  if(stack.length>8)compact(stack.at(-9))
 }
 function save(){schedule();remember(history);future=[];buttons()}
 function applyState(state){
+ activate(state)
  controls?.off()
  ;({docs,idx,skin,pose,smile}=state)
  Object.assign(rig,state.rigState)
@@ -379,24 +381,9 @@ function selectAt(p){
  if(c.getImageData(p.x*S,p.y*S,1,1).data[3]||(l.obj&&Math.hypot(l.x-p.x,l.y-p.y)<6)){doc().sel=i;return}
  }
 }
-function symmetrical(p){
- const f=p.f,g=faces[(f.part?3-f.part:0)*6+([0,3,2,1,4,5][f.n])]
- return {x:g.x+g.w-(p.x-f.x),y:g.y+p.y-f.y,f:g}
-}
-
 function bucket(c,p){
  const f=p.f
- if(scope===4){
- let y=f.n===4?0:f.n===5?127:p.y-f.y,cut=f.part?[0,52,92,128]:[0,96,128],i=cut.findIndex(v=>v>y)
- for(let h of faces.filter(h=>h.part===f.part)){
- if(h.n<4)c.fillRect(h.x,h.y+cut[i-1],h.w,cut[i]-cut[i-1])
- else if(h.n===4&&i===1||h.n===5&&i===cut.length-1)c.fillRect(h.x,h.y,h.w,h.h)
- }return
- }
- if(scope){
- for(let g of faces)if(scope===3||scope===2&&g.part===f.part||g===f)c.fillRect(g.x,g.y,g.w,g.h)
- return
- }
+ if(scope)return fillFaces(c,p,scope)
  let w=f.w*S,h=f.h*S,d=ctx(textures[idx]).getImageData(f.x*S,f.y*S,w,h).data
  let start=Math.min(w-1,Math.floor((p.x-f.x)*S))+Math.min(h-1,Math.floor((p.y-f.y)*S))*w,stack=[start],seen=new Uint8Array(w*h)
  while(stack.length){
@@ -409,6 +396,7 @@ function bucket(c,p){
 function stroke(p){
  const g=gesture,c=ctx(temp),kind=g.kind,geo=['fold-vertical','slash','spline','circle','square','blend'].includes(kind)
  if(geo&&p.f!==g.start.f)return
+ recordPoint(g,p,geo)
  if(geo)c.clearRect(0,0,temp.width,temp.height)
  c.save();c.scale(S,S);c.clip(g.mask)
  c.fillStyle=$('color').value
@@ -444,7 +432,7 @@ function stroke(p){
  }else p=pathBrush(c,g,p,size*g.pressure,mirror,symmetrical)
  }
  c.restore();g.last=p
- if(g.vector)L().vector={kind,trim:kind==='spline'?trim:0,spacing,thread:$('second').value,start:{x:g.start.x,y:g.start.y,f:g.start.f},end:{x:p.x,y:p.y,f:p.f},mirror,wrap:settings.wrap,bend:settings.bend,color:$('color').value,size}
+ if(g.vector)L().vector={kind,weight:settings.weight,trim:kind==='spline'?trim:0,spacing,thread:$('second').value,start:{x:g.start.x,y:g.start.y,f:g.start.f},end:{x:p.x,y:p.y,f:p.f},mirror,wrap:settings.wrap,bend:settings.bend,color:$('color').value,size}
  let out
  let tone=kind==='brush'&&['Luz','Sombra'].includes(settings.tip)
  let erase=kind==='eraser'||kind==='brush'&&['Desgaste','Rasgado'].includes(settings.tip)
@@ -460,18 +448,6 @@ function stroke(p){
  }
  out=ctx(L().img);out.clearRect(0,0,temp.width,temp.height);out.drawImage(g.base,0,0)
  out.save();out.globalAlpha=ink*(tone?.35:1);out.globalCompositeOperation=erase?'destination-out':(tone&&!g.shade&&!L().clip)||L().alphaLock?'source-atop':'source-over';out.drawImage(texture,0,0);out.restore();repaint()
-}
-function vectorImage(v){
- let m=canvas(),c=ctx(m);c.scale(S,S);c.fillStyle=v.color
- if(v.kind==='spline'&&v.trim){
- const path=(a,b,k)=>trimPath(c,a,b,v.size,k,trims[v.trim],v.spacing,v.color,v.thread)
- path(v.start,v.end,v.bend);if(v.mirror)path(symmetrical(v.start),symmetrical(v.end),-v.bend)
- return m
- }
- const old=settings.bend;settings.bend=v.bend
- shape(c,v.kind,v.start,v.end,v.size,v.wrap)
- if(v.mirror)shape(c,v.kind,symmetrical(v.start),symmetrical(v.end),v.size,v.wrap)
- settings.bend=old;return m
 }
 function editShape(l){
  let v={spacing:100,thread:'#cccccc',...l.vector}
@@ -528,12 +504,16 @@ function prepare(l){
  if(['brush','all','paint-bucket'].includes(gesture.kind)&&settings.material!=='Plano'&&(gesture.kind!=='brush'||settings.tip==='Redondo'))gesture.fabric=material()
  let base=canvas();paintLayer(ctx(base),{...l,alpha:1,blend:'source-over',adjust:null,grade:null})
 
+ gesture.base=base
+ beginStroke(gesture,l,{rawMask,scope,size,ink,mirror,depth,reverse,wrinkle,color:$('color').value,
+  zone:$('zone').selectedIndex,low:+$('low').value,high:+$('high').value})
+ delete l.sewing
  Object.assign(l,layer(l.name,canvas()),{alpha:l.alpha,obj:false})
- gesture.base=base;ctx(temp).clearRect(0,0,temp.width,temp.height)
+ ctx(temp).clearRect(0,0,temp.width,temp.height)
 }
 $('fillZone').onclick=()=>{
  if(L().lock||!L().visible||gesture)return say('Selecciona una capa visible y desbloqueada')
- save();gesture={kind:'all'};prepare(L());stroke(null);gesture=null;render()
+ save();gesture={kind:'all'};prepare(L());stroke(null);finishStroke(gesture,L());gesture=null;render()
 }
 function area(){
  let m=alphaMask(selection());if(rawMask){let c=ctx(m);c.globalCompositeOperation='destination-in';c.drawImage(rawMask,0,0);c.globalCompositeOperation='source-over'}return m
@@ -663,6 +643,7 @@ function end(e){
  if(['orbit','pan','scan-line'].includes(gesture.kind))schedule()
  if(gesture.kind==='scan-line')choose('brush')
  if(gesture.vector){L().alpha=ink;L().cut=area();L().img=vectorImage(L().vector);refresh()}
+ finishStroke(gesture,L())
  gesture=null;prefix=null;$('snapx').hidden=$('snapy').hidden=true;if(frame)refresh();panel();icons()
 }
 let touches=new Map(),pinch,hold,dual,lastTap=0
@@ -847,7 +828,7 @@ $('saveFile').onclick=saveFile
 setName(projectTitle)
 $('moreExport').onclick=()=>outputs(api)
 let draftTimer,draftPending=false
-function localDraft(data,key='oltl:local'){
+function localDraft(data,key='oltl2:local'){
  return new Promise((ok,fail)=>{
  const req=indexedDB.open('OpenLienzo',1)
  req.onupgradeneeded=()=>req.result.createObjectStore('proyectos')
@@ -856,7 +837,7 @@ function localDraft(data,key='oltl:local'){
  let db=req.result,tx=db.transaction('proyectos',data?'readwrite':'readonly'),store=tx.objectStore('proyectos')
  let r=store.get(key)
  if(data)r.onsuccess=()=>{
- if(r.result&&r.result!==data)store.put(r.result,'oltl:previo')
+ if(r.result&&r.result!==data)store.put(r.result,'oltl2:previo')
  store.put(data,key)
  }
  tx.oncomplete=()=>{db.close();ok(r.result)}
@@ -925,9 +906,34 @@ async function openFile(file){
  if(!file)return
  if(!/\.oltl$/i.test(file.name))return say('Solo se admiten proyectos .oltl')
  try{await restore(await file.text());say('Proyecto abierto · '+projectTitle)}
- catch{say('El archivo no es un proyecto .oltl válido')}
+ catch{say('Se esperaba un proyecto .oltl de marcado, versión 2')}
 }
 $('open').onchange=e=>{const file=e.target.files[0];e.target.value='';openFile(file)}
+function editMarkup(){
+ let xml
+ try{xml=pack()}catch{return say('No se pudo generar el código del proyecto')}
+ dialog('Código OLTL',`<label for="oltlSource">Código del proyecto</label>
+ <small class="projectNote">Edita las etiquetas de las prendas o pega otro proyecto. Al aplicar, se cargará el contenido completo del código, incluido su historial.</small>
+ <textarea id="oltlSource" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+ <small id="oltlError" role="alert"></small>`)
+ const field=$('oltlSource'),error=$('oltlError')
+ field.value=xml
+ const apply=btn(modal,'Aplicar código',async()=>{
+  if(field.value===xml){modal.close();return}
+  apply.disabled=true
+  try{
+   await restore(field.value)
+   modal.close();say('Código aplicado · '+projectTitle)
+  }catch(e){
+   error.textContent=e.message||'Revisa el código del proyecto.'
+   apply.disabled=false
+  }
+ })
+ field.oninput=()=>{error.textContent=''}
+ field.onkeydown=e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();apply.click()}
+ }
+}
 $('project').onclick=()=>{
  dialog('Proyecto',`<label for="projectName">Nombre del proyecto</label>
  <div class="row projectName"><input id="projectName" maxlength="56" autocomplete="off" spellcheck="false">
@@ -949,11 +955,12 @@ $('project').onclick=()=>{
  note.textContent='Incluye ambas prendas y el historial, incluso las capas eliminadas que puedas recuperar con Deshacer.'
  modal.append(note)
  action('Abrir proyecto .oltl',()=>$('open').click())
+ action('Editar código .oltl',editMarkup)
  action('Recuperar último borrador local',async()=>{
  try{let s=await localDraft();if(!s)return say('Todavía no hay borrador');await restore(s);say('Borrador recuperado')}catch{say('No se pudo recuperar el borrador')}
  })
  action('Recuperar borrador anterior',async()=>{
- try{const data=await localDraft(null,'oltl:previo');if(!data)return say('Todavía no hay una versión anterior');await restore(data);say('Versión anterior recuperada')}catch{say('No se pudo recuperar la versión anterior')}
+ try{const data=await localDraft(null,'oltl2:previo');if(!data)return say('Todavía no hay una versión anterior');await restore(data);say('Versión anterior recuperada')}catch{say('No se pudo recuperar la versión anterior')}
  })
  action('Vaciar prenda actual',()=>change(()=>docs[idx]={layers:[layer('Capa 1')],sel:0}))
  action('Nuevo conjunto en blanco',()=>{

@@ -1,6 +1,6 @@
 import {canvas,S} from './art.js'
 import {slider,combo,toggle} from './advanced.js'
-import {mark} from './paint.js'
+import {mark,settings} from './paint.js'
 export const types=['Cinturón','Hebilla','Corsé','Cordones','Ojales','Botón','Bolsillo','Lazo','Cadena','Cremallera','Encaje','Perlas','Remaches','Bordado','Flores','Costura','Cordón','Espinas']
 const $=id=>document.getElementById(id)
 export function ornament(o){
@@ -78,7 +78,7 @@ export function accessory(api,l=null){
  combo($('decotype'),'Elemento',types,types.indexOf(o.style),i=>{o.style=types[i];[o.w,o.h,o.n]=sizes[i]||[90,32,18];fields()})
  fields()
  btn(modal,l?'Actualizar accesorio':'Colocar en el avatar',()=>{
- const img=ornament(o);modal.close()
+ o.threadWeight=settings.weight;const img=ornament(o);modal.close()
  if(l)change(()=>Object.assign(l,{decoration:o,name:o.style,img}))
  else object(o.style,img,front(o.style==='Cinturón'?108:62),{decoration:o})
  })

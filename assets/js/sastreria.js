@@ -50,7 +50,7 @@ function decorate(c,o){
  c.restore()
  }
 }
-function make(l,o){
+export function make(l,o){
  const data={...defaults,...recipe,...realism,name:o.name,color:o.color,seed:o.seed,quality:2,creases:o.folds}
  const img=canvas(),c=img.getContext('2d'),base=textile(data)
  const border=canvas(),b=border.getContext('2d',{willReadFrequently:true})

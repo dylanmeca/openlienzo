@@ -14,6 +14,8 @@ function panel(c,o,f){
  c.fillRect(0,start,f.w,end-start)
  if(!limb&&f.n===0&&!o.pants){c.globalCompositeOperation='destination-out';neck(c,o)}
 }
+const patterns=new WeakSet()
+export const patternMask=m=>patterns.has(m)
 export function mask(o){
  const m=canvas(),c=m.getContext('2d');c.scale(S,S)
  for(let f of faces){
@@ -27,6 +29,7 @@ export function mask(o){
  }
  c.restore()
  }
+ patterns.add(m)
  return m
 }
 export function cut(api){

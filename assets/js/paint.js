@@ -12,8 +12,7 @@ export function zones(pants){
  let o=document.createElement('option');o.textContent=x;z.append(o)
  }z.selectedIndex=Math.max(0,old)
 }
-export function selection(){
- let zone=$('zone').selectedIndex,lo=+$('low').value,hi=+$('high').value
+export function selection(zone=$('zone').selectedIndex,lo=+$('low').value,hi=+$('high').value){
  let mask=new Path2D()
  for(let f of faces){
  let t=f.part

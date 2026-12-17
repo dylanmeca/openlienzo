@@ -9,18 +9,15 @@ export async function extract(file){
  const base=canvas(128,128).getContext('2d')
  base.filter='blur(10px)';base.drawImage(m,0,0)
  const b=base.getImageData(0,0,128,128).data
- let result=''
+ const result=[]
  const light=(a,i)=>a[i]*.2126+a[i+1]*.7152+a[i+2]*.0722
  for(let i=0;i<a.length;i+=4){
  let z=(light(a,i)-light(b,i))*170/(40+light(b,i))
- result+=String.fromCharCode(Math.min(255,Math.max(0,Math.round(128+z))))
+ result.push(Math.min(255,Math.max(0,Math.round(128+z))))
  }
- return btoa(result)
+ return result
 }
 export function photoField(data){
- if(typeof data!=='string'||data.length!==21848)return null
- let src
- try{src=atob(data)}catch{return null}
- if(src.length!==16384)return null
- return (x,y)=>src.charCodeAt(Math.min(x,255-x)+Math.min(y,255-y)*128)-128
+ if(!Array.isArray(data)||data.length!==16384)return null
+ return (x,y)=>data[Math.min(x,255-x)+Math.min(y,255-y)*128]-128
 }

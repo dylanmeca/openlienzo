@@ -2,7 +2,7 @@ import {canvas,faces,S,locate,region} from './art.js'
 import {mask} from './corte.js'
 import {screen,hit,camera} from './view.js'
 import {slider,combo,toggle} from './advanced.js'
-import {trims,mark} from './paint.js'
+import {trims,mark,settings} from './paint.js'
 const $=id=>document.getElementById(id)
 const limit=(x,a,b)=>Math.max(a,Math.min(x,b))
 function offset(f){return f.part?64*f.n:[0,128,192,320][f.n]}
@@ -132,7 +132,7 @@ export function direct(api){
  }
  function route(l){
  if(!l){
- l=layer('Recorrido');l.route={part:0,points:[],curve:80,gap:100,size:6,tip:'Cadena',color:$('color').value,thread:$('second').value};add(l)
+ l=layer('Recorrido');l.route={weight:settings.weight,part:0,points:[],curve:80,gap:100,size:6,tip:'Cadena',color:$('color').value,thread:$('second').value};add(l)
  }
  start('route',l)
  }

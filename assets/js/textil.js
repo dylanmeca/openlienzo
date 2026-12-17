@@ -1,3 +1,4 @@
+import {patternMask} from './corte.js'
 import {realism,bake,finish} from './realismo.js'
 import {extract} from './photo.js'
 import {recipe,gothic,tailor,weave} from './loom.js'
@@ -99,7 +100,10 @@ export function fabricWorkshop(api,edit){
  saved.unshift({name,params:{...o}});persist()}
  for(let item of saved){
  let row=document.createElement('div');row.className='row';$('swatchList').append(row)
- let b=btn(row,item.name,()=>{load(item.params);status(item.name)})
+ let b=btn(row,item.name,()=>{
+ if(typeof item.params.photo==='string')return status('Vuelve a extraer la textura de la foto para usar esta muestra antigua.')
+ load(item.params);status(item.name)
+ })
  let sw=canvas(60,32);sw.getContext('2d').drawImage(weave(item.params),0,0,60,32);b.prepend(sw)
  btn(row,'Eliminar',e=>{if(e.currentTarget.textContent==='Confirmar'){saved=saved.filter(x=>x!==item);persist()}else e.currentTarget.textContent='Confirmar'})
  }
@@ -198,7 +202,12 @@ export function tailoring(api){
  modal.close()
  change(()=>{l.tailoring={...o};let pos=doc().sel
  for(let [name,active,omit] of entries)if(active){
- let n=layer(name,tailor(l,{...o,...omit},pants));n.group=l.group;doc().layers.splice(++pos,0,n)
+ const params={...o,...omit}
+ const n=layer(name,tailor(l,params,pants))
+ n.sewing={pants,fabric:l.fabric,params}
+ if(l.cut&&patternMask(l.cut))n.sewing.pattern=l.pattern
+ else if(l.cut)n.sewing.cut=l.cut
+ n.group=l.group;doc().layers.splice(++pos,0,n)
  }
  doc().sel=pos})
  say('Acabados independientes · Ajusta la opacidad en Capas')

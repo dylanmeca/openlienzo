@@ -131,13 +131,30 @@ export function extensions(api){
  dialog('Mis pinceles','<p>Guarda la punta y sus ajustes en este navegador.</p>')
  const persist=()=>{try{localStorage.setItem('lienzoTips',JSON.stringify(presets))}catch{say('El navegador no pudo guardar la biblioteca')}}
  btn(modal,'Guardar pincel actual',()=>promptName('Nombre del pincel',settings.tip,n=>{
- presets.push({name:n,params:{...settings,custom:settings.tip==='Personalizado'?settings.custom?.toDataURL():null},...brush()});persist();modal.close()
+ const tip=settings.tip==='Personalizado'&&settings.custom
+ const custom=tip?Array.from(tip.getContext('2d').getImageData(0,0,128,128).data):null
+ presets.push({name:n,params:{...settings,custom},...brush()});persist();modal.close()
  }))
  for(let item of presets){
  let r=document.createElement('div');r.className='row';modal.append(r)
  btn(r,item.name,async()=>{
  let custom=settings.custom
- if(item.params.custom){custom=new Image();custom.src=item.params.custom;await custom.decode()}
+ const saved=item.params.custom
+ if(saved){
+ custom=canvas(128,128)
+ const c=custom.getContext('2d')
+ if(Array.isArray(saved)&&saved.length===128*128*4){
+ const pixels=c.createImageData(128,128)
+ pixels.data.set(saved);c.putImageData(pixels,0,0)
+ }else if(typeof saved==='string'&&saved.startsWith('data:image/png;')){
+ // Solo para las puntas antiguas de la biblioteca privada del navegador.
+ const old=new Image()
+ const ready=new Promise(resolve=>{old.onload=()=>resolve(true);old.onerror=()=>resolve(false)})
+ old.src=saved
+ if(!await ready)return say('No se pudo abrir la punta guardada')
+ c.drawImage(old,0,0)
+ }else return say('No se pudo abrir la punta guardada')
+ }
  Object.assign(settings,item.params,{custom});api.loadBrush(item);modal.close();setTip(settings.tip)
  })
  btn(r,'Eliminar',()=>{presets=presets.filter(v=>v!==item);persist();library()})
