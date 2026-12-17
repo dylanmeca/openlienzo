@@ -17,7 +17,7 @@ export function extensions(api){
  $('cloth').onclick=()=>fabric()
  $('extract').onclick=()=>$('sample').click()
  $('sample').onchange=async e=>{
- try{let a=paletteFrom(await createImageBitmap(e.target.files[0]));if(a.length){usePalette(a);color(a[0]);$('left').classList.add('show');$('collection').scrollIntoView({block:'nearest'});say('Paleta extraída · '+a.length+' colores')}}
+ try{let a=paletteFrom(await createImageBitmap(e.target.files[0]));if(a.length){usePalette(a);color(a[0]);api.schedule();$('left').classList.add('show');$('collection').scrollIntoView({block:'nearest'});say('Paleta extraída · '+a.length+' colores')}}
  catch{say('No se pudo leer la imagen')}e.target.value=''
  }
  function fit(mode){

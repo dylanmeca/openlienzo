@@ -13,7 +13,8 @@ for(let i=0;i<720;i++){
 const gothic='111722 663044 913B49 315A4D 315E6C 333F79 684A80 8B8993 DDD2C3'.split(' ').map(x=>'#'+x)
 let saved=[],recent=[],imported=[]
 try{[saved,recent,imported=[]]=JSON.parse(localStorage.getItem('lienzo_colors')||'[[],[]]')}catch{}
-function remember(){try{localStorage.setItem('lienzo_colors',JSON.stringify([saved,recent,imported]))}catch{}}
+let localPalette=imported
+function remember(){try{localStorage.setItem('lienzo_colors',JSON.stringify([saved,recent,localPalette]))}catch{}}
 function hsv(h=hue,s=sat,v=val){
  return toHex([5,3,1].map(n=>{let k=(n+h/60)%6;return 255*v*(1-s*Math.max(0,Math.min(k,4-k,1)))}))
 }
@@ -22,7 +23,19 @@ function chips(id,list){
  for(let h of list){let b=document.createElement('button');b.title=h.toUpperCase();b.style.background=h;b.classList.toggle('active',h.toLowerCase()===$('color').value);b.onclick=()=>color(h);box.append(b)}
  if(!list.length)box.innerHTML='<small>Sin colores guardados</small>'
 }
-export function usePalette(a){imported=a;remember();$('collection').selectedIndex=4;swatches()}
+// Las bibliotecas del navegador son privadas. Solo viaja la paleta del proyecto.
+let projectColors=[]
+export function projectPalette(){
+ return {primary:$('color').value,secondary:$('second').value,collection:$('collection').selectedIndex,
+  imported:$('collection').selectedIndex===4?imported:projectColors}
+}
+export function restorePalette(p){
+ projectColors=imported=p.imported
+ $('second').value=p.secondary
+ $('collection').selectedIndex=p.collection
+ color(p.primary)
+}
+export function usePalette(a){localPalette=projectColors=imported=a;remember();$('collection').selectedIndex=4;swatches()}
 for(let name of ['Desde imagen','Complementarios','Análogos','Tríada','Divididos','Sombras textiles']){
  const o=document.createElement('option');o.textContent=name;$('collection').append(o)
 }

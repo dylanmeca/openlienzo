@@ -2,7 +2,7 @@ import {canvas,region,faces,S,W,H} from './art.js'
 import {materials,tile,defaults} from './studio.js'
 import {point,map} from './view.js'
 const $=id=>document.getElementById(id)
-export const settings={pressure:true,flow:100,scatter:0,twist:0,variation:0,weight:100,tip:'Redondo',material:'Plano',bend:28,gap:100,soft:0,smooth:0,wrap:false,custom:null}
+export const settings={pressure:true,flow:100,scatter:0,twist:0,variation:0,weight:100,tip:'Redondo',material:'Plano',bend:28,gap:100,soft:0,smooth:0,wrap:false,single:false,scope:0,vector:false,custom:null}
 export const tips=['Redondo','Aerógrafo','Lápiz','Costura','Doble','Cadena','Perlas','Puntilla','Tachas','Luz','Sombra','Acuarela','Carboncillo','Píxel','Bordado','Cordón','Desgaste','Difuminar','Clonar','Personalizado','Flores','Espinas','Cremallera','Óxido','Pátina','Fibras','Decolorar','Relieve','Hendidura','Acolchado','Rasgado','Pulir','Matizar']
 export const finishes=materials
 export function zones(pants){

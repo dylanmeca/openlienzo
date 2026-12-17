@@ -1,5 +1,6 @@
 import {atelier} from './sastreria.js'
-import {projectName,outputs} from './entrega.js'
+import {newName,cleanName,garmentName,projectBlob,outputs} from './entrega.js'
+import {writeOLTL,readOLTL,compact,asCanvas} from './oltl.js'
 import {accessory} from './adornos.js'
 import {direct} from './directo.js'
 import {variants,colors,graded} from './tintes.js'
@@ -18,7 +19,7 @@ import {finishes3D,camera,draw,flat,hit,scale,rig,dirty,showMask,screen} from '.
 import {inspect,raster} from './review.js'
 import {trims,trimPath} from './paint.js'
 import {settings,tips,finishes,zones,selection,pathBrush,preview,shape,material} from './paint.js'
-import {color,used,toHex,mixer} from './wheel.js'
+import {color,used,toHex,mixer,projectPalette,restorePalette} from './wheel.js'
 let trim=0,spacing=100
 let lasso=null,trace=[]
 
@@ -37,16 +38,40 @@ const doc=()=>docs[idx],layers=()=>doc().layers,L=()=>layers()[doc().sel]
 const blank=canvas()
 function layer(name,img=blank,x=W/2,y=H/2){return {name,img,x,y,k:1,a:0,alpha:1,visible:true,lock:false,flip:false}}
 
-function snapshot(){return {idx,skin,pose,smile,rigState:{...rig},docs:docs.map(d=>({...d,sel:d.sel,layers:d.layers.map(l=>({...l}))}))}}
-function save(){schedule();history.push(snapshot());if(history.length>24)history.shift();future=[];buttons()}
+function snapshot(){
+ const {clear,...rigState}=rig
+ const low=Math.max(0,Math.min(99,+$('low').value))
+ const high=Math.max(low+1,Math.min(100,+$('high').value))
+ return {idx,skin,pose,smile,rigState,selection:{zone:$('zone').selectedIndex,low,high,
+  active:!!$('status').textContent,rawMask},docs:docs.map(d=>({...d,layers:d.layers.map(l=>({...l}))}))}
+}
+function remember(stack){
+ stack.push(snapshot())
+ // Mantener los pasos recientes en lienzos y comprimir los anteriores.
+ if(stack.length>8)compact(stack.at(-9))
+}
+function save(){schedule();remember(history);future=[];buttons()}
+function applyState(state){
+ controls?.off()
+ ;({docs,idx,skin,pose,smile}=state)
+ Object.assign(rig,state.rigState)
+ const sel=state.selection
+ trace=[];pending=null;rawMask=asCanvas(sel.rawMask)||null
+ lasso=rawMask?maskPath(rawMask):null
+ $('zone').selectedIndex=sel.zone;$('low').value=sel.low;$('high').value=sel.high
+ showMask(null);$('status').textContent=''
+ render()
+ if(sel.active||lasso)status()
+}
 function travel(a,b){
- if(!a.length)return;controls?.off();clearArea();schedule();b.push(snapshot());const state=a.pop();({docs,idx,skin,pose,smile}=state);Object.assign(rig,state.rigState);render()
+ if(!a.length)return
+ schedule();remember(b);applyState(a.pop())
 }
 function buttons(){$('undo').disabled=!history.length;$('redo').disabled=!future.length}
 $('undo').onclick=()=>travel(history,future);$('redo').onclick=()=>travel(future,history)
 function add(l){controls?.off();save();layers().push(l);doc().sel=layers().length-1;render()}
 $('add').onclick=()=>{add(layer('Capa '+(layers().length+1)));choose('brush')}
-$('piece').onchange=e=>{idx=e.target.selectedIndex;clearArea();render();say(idx?'Editando pantalón · La camisa cubre la cintura':'Editando camisa')}
+$('piece').onchange=e=>{idx=e.target.selectedIndex;clearArea();render();schedule();say(idx?'Editando pantalón · La camisa cubre la cintura':'Editando camisa')}
 function paintLayer(c,l){
  const anchor=l.obj&&locate(l.x,l.y)
  if(anchor&&anchor.n<4&&l.projection!=='Estampado'){
@@ -184,7 +209,7 @@ function panel(){
  row.ondragstart=e=>e.dataTransfer.setData('layer-id',String(i))
  row.ondragover=e=>e.preventDefault()
  row.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('layer-id');if(!id||!layers()[+id]||layers()[+id].lock)return;change(()=>{let item=layers().splice(+id,1)[0];layers().splice(i,0,item);doc().sel=i})}
- let mark=document.createElement('input');mark.type='checkbox';mark.title='Seleccionar varias capas';mark.checked=!!l.marked;mark.onclick=e=>{e.stopPropagation();l.marked=mark.checked;row.classList.toggle('marked',l.marked);extras.operations();icons()};row.append(mark);row.classList.toggle('marked',!!l.marked)
+ let mark=document.createElement('input');mark.type='checkbox';mark.title='Seleccionar varias capas';mark.checked=!!l.marked;mark.onclick=e=>{e.stopPropagation();l.marked=mark.checked;row.classList.toggle('marked',l.marked);extras.operations();icons();schedule()};row.append(mark);row.classList.toggle('marked',!!l.marked)
  let eye=btn(row,l.visible?'Ocultar':'Mostrar',e=>{e.stopPropagation();change(()=>l.visible=!l.visible)},l.visible?'eye':'eye-off')
  let pic=canvas(80,80),p=ctx(pic);row.append(pic)
  let mini=thumbnails.get(l.img)
@@ -197,7 +222,7 @@ function panel(){
  p.drawImage(mini.small,0,0)
  let s=document.createElement('span');s.textContent=l.name;row.append(s)
  if(l.group||l.cut||l.clip||l.alphaLock){let sub=document.createElement('em');sub.textContent=[l.group,l.cut?'Máscara':'',l.clip?'Recorte':'',l.alphaLock?'α':''].filter(Boolean).join(' · ');s.append(sub)}
- row.onclick=()=>{controls.off();doc().sel=i;if(l.obj)tool='move';render()}
+ row.onclick=()=>{controls.off();doc().sel=i;if(l.obj)tool='move';render();schedule()}
  row.ondblclick=rename
  btn(row,l.lock?'Desbloquear':'Bloquear',e=>{e.stopPropagation();change(()=>l.lock=!l.lock)},l.lock?'lock':'lock-open')
  })
@@ -330,7 +355,7 @@ $('minus').onclick=()=>{camera.zoom=Math.max(.45,camera.zoom/1.18);display()}
 $('plus').onclick=()=>{camera.zoom=Math.min(5,camera.zoom*1.18);display()}
 $('zoom').onclick=reset
 function clearArea(){rawMask=null;lasso=null;showMask(null);trace=[];$('zone').selectedIndex=0;$('low').value=0;$('high').value=100;$('status').textContent='';display()}
-$('unlock').onclick=clearArea
+$('unlock').onclick=()=>{clearArea();schedule()}
 function status(){
  showMask(lasso||selection());display()
  $('status').textContent=(lasso?'Selección · ':'')+$('zone').selectedOptions[0].textContent+' · '+$('low').value+'–'+$('high').value+' %'
@@ -514,14 +539,14 @@ function area(){
  let m=alphaMask(selection());if(rawMask){let c=ctx(m);c.globalCompositeOperation='destination-in';c.drawImage(rawMask,0,0);c.globalCompositeOperation='source-over'}return m
 }
 function setArea(m){
- clearArea();rawMask=m;lasso=maskPath(m);status()
+ clearArea();rawMask=asCanvas(m);lasso=maskPath(rawMask);status();schedule()
 }
 function combine(m){
  if(rawMask&&areaMode){
  let q=canvas(),c=ctx(q);c.drawImage(rawMask,0,0)
  c.globalCompositeOperation=['copy','source-over','destination-out','destination-in'][areaMode];c.drawImage(m,0,0);m=q
  }
- rawMask=m;lasso=maskPath(m);status()
+ rawMask=m;lasso=maskPath(m);status();schedule()
 }
 function outline(p){
  if(areaShape===1||areaShape===2)trace=trace.length?[trace[0],p]:[p]
@@ -580,7 +605,7 @@ function start(e){
  let rgb=ctx(textures[idx]).getImageData(p.x*S,p.y*S,1,1).data;color(rgb[3]?toHex(rgb):skin);choose('brush');return
  }
  if(kind==='wand-sparkles'){combine(selectColor(textures[idx],p,wandTolerance,wandGlobal));choose('brush');return}
- if(kind==='brush'&&settings.tip==='Clonar'&&(e.altKey||!source)){source=p;say('Origen de clonación fijado');return}
+ if(kind==='brush'&&settings.tip==='Clonar'&&(e.altKey||!source)){source=p;schedule();say('Origen de clonación fijado');return}
  gesture={kind,firstX:e.clientX,firstY:e.clientY,pressure:e.pointerType==='pen'&&settings.pressure?.2+.8*e.pressure:1,id:e.pointerId,x:e.clientX,y:e.clientY,start:p}
  if(['pan','orbit'].includes(kind))return
  if(kind==='scan-line'){clearArea();height(p);return}
@@ -635,6 +660,7 @@ function end(e){
  if(gesture?.id!==e.pointerId)return
  clearTimeout(hold)
  if(gesture.kind==='lasso'&&areaShape!==3)completeOutline()
+ if(['orbit','pan','scan-line'].includes(gesture.kind))schedule()
  if(gesture.kind==='scan-line')choose('brush')
  if(gesture.vector){L().alpha=ink;L().cut=area();L().img=vectorImage(L().vector);refresh()}
  gesture=null;prefix=null;$('snapx').hidden=$('snapy').hidden=true;if(frame)refresh();panel();icons()
@@ -686,7 +712,11 @@ for(let cv of [uv,view]){
  cv.ondragover=e=>e.preventDefault()
  cv.ondrop=e=>{
  e.preventDefault();let p=where(e),key=e.dataTransfer.getData('text/plain')
- if(e.dataTransfer.files[0])importFile(e.dataTransfer.files[0],p)
+ const file=e.dataTransfer.files[0]
+ if(file){
+  if(/\.oltl$/i.test(file.name))openFile(file)
+  else importFile(file,p)
+ }
  }
 }
 view.onwheel=e=>{e.preventDefault();camera.zoom=Math.min(5,Math.max(.45,camera.zoom*Math.exp(-e.deltaY*.0015)));display()}
@@ -709,7 +739,7 @@ function shelf(){
 $('library').onclick=()=>{shelf();$('shelf').hidden=!$('shelf').hidden}
 $('tipFile').onchange=async e=>{
  try{let im=await createImageBitmap(e.target.files[0]);let m=canvas(128,128),k=128/Math.max(im.width,im.height)
- ctx(m).drawImage(im,(128-im.width*k)/2,(128-im.height*k)/2,im.width*k,im.height*k);settings.custom=m;setTip('Personalizado')}
+ ctx(m).drawImage(im,(128-im.width*k)/2,(128-im.height*k)/2,im.width*k,im.height*k);settings.custom=m;setTip('Personalizado');schedule()}
  catch{say('No se pudo abrir la punta')}e.target.value=''
 }
 
@@ -778,7 +808,8 @@ function download(blob,name){
 function png(i){
  compose(i)
  let out=raster(textures[i])
- out.toBlob(blob=>download(blob,i?'OpenLienzo-Pants.png':'OpenLienzo-Shirt.png'))
+ const name=garmentName(projectTitle,i)
+ out.toBlob(blob=>download(blob,name))
 }
 $('export').onclick=()=>{png(idx);say((idx?'Pantalón':'Camisa')+' · PNG de 585 × 559 px')}
 $('finishMode').onchange=e=>{
@@ -794,16 +825,29 @@ $('review').onclick=()=>{
  })
  btn(modal,'Exportar PNG revisado',()=>{modal.close();png(idx)})
 }
+let projectTitle=newName()
+function setName(value){
+ projectTitle=cleanName(value)||projectTitle
+ const file=projectTitle+'.oltl'
+ $('saveFile').querySelector('span').textContent=file
+ $('saveFile').title='Guardar '+file+' (Ctrl S)'
+}
 function saveFile(){
- $('saveFile').querySelector('span').textContent=projectName()
- download(new Blob([pack()],{type:'application/json'}),projectName())
- say('Guardado · '+projectName())
+ if(gesture)return say('Termina el trazo antes de guardar')
+ try{
+  const file=projectTitle+'.oltl'
+  download(projectBlob(pack()),file)
+  say('Guardado · '+file)
+ }catch(error){
+  console.error(error)
+  say('No se pudo guardar el proyecto .oltl')
+ }
 }
 $('saveFile').onclick=saveFile
-$('saveFile').querySelector('span').textContent=projectName()
+setName(projectTitle)
 $('moreExport').onclick=()=>outputs(api)
-let draftTimer
-function localDraft(data,key='local'){
+let draftTimer,draftPending=false
+function localDraft(data,key='oltl:local'){
  return new Promise((ok,fail)=>{
  const req=indexedDB.open('OpenLienzo',1)
  req.onupgradeneeded=()=>req.result.createObjectStore('proyectos')
@@ -812,114 +856,143 @@ function localDraft(data,key='local'){
  let db=req.result,tx=db.transaction('proyectos',data?'readwrite':'readonly'),store=tx.objectStore('proyectos')
  let r=store.get(key)
  if(data)r.onsuccess=()=>{
- if(r.result&&r.result!==data)store.put(r.result,'previo')
+ if(r.result&&r.result!==data)store.put(r.result,'oltl:previo')
  store.put(data,key)
  }
  tx.oncomplete=()=>{db.close();ok(r.result)}
- tx.onabort=()=>fail(tx.error)
+ tx.onabort=()=>{db.close();fail(tx.error)}
  }
  })
 }
 function schedule(){
- clearTimeout(draftTimer);$('draft').textContent='Editando…'
+ draftPending=true;clearTimeout(draftTimer);$('draft').textContent='Editando…'
  draftTimer=setTimeout(async()=>{
  if(gesture)return schedule()
- try{await localDraft(pack());$('draft').textContent='Borrador local guardado'}
- catch{$('draft').textContent='Guarda el proyecto en el menú'}
+ try{
+  const timer=draftTimer
+  await localDraft(pack())
+  if(timer===draftTimer){draftPending=false;$('draft').textContent='Borrador local guardado'}
+ }catch{$('draft').textContent='Guarda el proyecto en el menú'}
  },1400)
 }
-const encoded=new WeakMap()
+function backupPending(){
+ if(!draftPending)return
+ // Conservar también los cambios previos al primer autoguardado.
+ try{localDraft(pack()).catch(()=>say('No se pudo conservar el borrador anterior'))}
+ catch{say('No se pudo conservar el borrador anterior')}
+}
+function editorState(){
+ return {tool,mode,work:$('work').selectedIndex,mapUV:$('mapUV').open,size,ink,scope,mirror,
+  areaMode,areaShape,wandTolerance,wandGlobal,depth,reverse,wrinkle,trim,spacing,
+  settings:{...settings},camera:{...camera},palette:projectPalette(),
+  source:source?{x:source.x,y:source.y}:null}
+}
 function pack(){
- const ids=new Map(),images=[]
- return JSON.stringify({format:'OpenLienzo',version:3,docs,idx,skin,pose,smile,rig,images},(k,v)=>{
- if(!(v instanceof HTMLCanvasElement))return v
- if(ids.has(v))return ids.get(v)
- if(!gesture&&!encoded.has(v))encoded.set(v,v.toDataURL())
- const n=images.length
- images.push(gesture?v.toDataURL():encoded.get(v));ids.set(v,n)
- return n
- })
+ return writeOLTL({name:projectTitle,current:snapshot(),editor:editorState(),timeline:{history,future}})
 }
-async function restore(data){
- const loaded=new Map();let a=JSON.parse(data)
- if(![1,2,3].includes(a.version)||![0,1].includes(a.idx)||!Array.isArray(a.docs)||a.docs.length!==2)throw Error()
- if(!Number.isFinite(a.pose)||typeof a.skin!=='string'||!/^#[0-9a-f]{6}$/i.test(a.skin))throw Error()
- for(let d of a.docs){
- if(!Number.isInteger(d.sel)||!Array.isArray(d.layers)||!d.layers[d.sel])throw Error()
- if(d.areas&&(!Array.isArray(d.areas)))throw Error()
- for(let l of d.layers){
- if(![l.k,l.a,l.x,l.y,l.alpha].every(Number.isFinite)||l.k<=0||l.alpha<0||l.alpha>1)throw Error()
- if(l.atelier&&(!Array.isArray(l.atelier.holes)||!Number.isInteger(l.atelier.count)||l.atelier.count<1||l.atelier.count>24||!Number.isFinite(l.atelier.size)||l.atelier.size>24))throw Error()
- if(l.route){
- const o=l.route
- if(![0,1,2].includes(o.part)||!Array.isArray(o.points)||o.points.length>128||o.points.some(p=>!Array.isArray(p)||p.length!==2||p.some(n=>!Number.isFinite(n)||Math.abs(n)>1024))||![o.size,o.gap,o.curve].every(Number.isFinite))throw Error()
- }
- if(l.mesh&&(!Array.isArray(l.mesh)||l.mesh.length!==9||l.mesh.some(p=>!Array.isArray(p)||p.length!==2||p.some(n=>!Number.isFinite(n)))))throw Error()
- if(l.decoration&&(![l.decoration.n,l.decoration.w,l.decoration.h].every(Number.isFinite)||l.decoration.n>64||l.decoration.w>384||l.decoration.h>128))throw Error()
- if(l.vector){
- const v=l.vector
- if(![v.size,v.bend,v.start.x,v.start.y,v.end.x,v.end.y].every(Number.isFinite)||v.size<=0||Math.abs(v.bend)>1000)throw Error()
- for(let p of [v.start,v.end]){
- const f=faces.find(f=>f.part===p.f.part&&f.n===p.f.n)
- if(!f||Math.abs(p.x-f.x)>f.w+1||Math.abs(p.y-f.y)>f.h+1)throw Error()
- p.f=f
- }
- }
- }
- for(let l of [...d.layers,...(d.areas||[])]){
- for(let key of ['img','cut']){
- if(key==='cut'&&l.cut==null)continue
- if(a.version===3&&Number.isInteger(l[key]))l[key]=a.images[l[key]]
- if(typeof l[key]!=='string'||!l[key].startsWith('data:image/png;base64,'))throw Error()
- if(loaded.has(l[key])){l[key]=loaded.get(l[key]);continue}
- const encodedImage=l[key]
- let im=new Image();im.src=l[key];await im.decode()
- if(im.width>W*S||im.height>H*S)throw Error()
- l[key]=canvas(im.width,im.height);ctx(l[key]).drawImage(im,0,0);loaded.set(encodedImage,l[key]);encoded.set(l[key],encodedImage)
- }
- }}
- save();clearArea();rig.finalView=false
- if(a.rig)for(let k of Object.keys(rig))if(typeof a.rig[k]===typeof rig[k])rig[k]=a.rig[k]
-
- ;({docs,idx,skin,pose,smile}=a);render()
+function applyProject({name,current,editor,timeline}){
+ const custom=asCanvas(editor.settings.custom)
+ ;({history,future}=timeline)
+ ;({tool,mode,size,ink,scope,mirror,areaMode,areaShape,wandTolerance,wandGlobal,depth,
+    reverse,wrinkle,trim,spacing,source}=editor)
+ Object.assign(settings,{scope:0,single:false,vector:false},editor.settings,{custom:custom||null})
+ Object.assign(camera,editor.camera)
+ restorePalette(editor.palette)
+ extras.fit(editor.work);$('mapUV').open=editor.mapUV
+ $('findLayer').value='';$('shelf').hidden=true
+ setName(name)
+ applyState(current)
 }
-$('open').onchange=async e=>{try{await restore(await e.target.files[0].text());say('Proyecto abierto')}catch{say('Proyecto no válido')}e.target.value=''}
+let opening=false
+async function restore(xml){
+ if(opening||gesture)throw new Error()
+ opening=true
+ document.querySelector('main').inert=true
+ document.querySelector('header').inert=true
+ try{
+  const next=await readOLTL(xml)
+  const before={name:projectTitle,current:snapshot(),editor:editorState(),timeline:{history,future}}
+  backupPending()
+  try{applyProject(next)}catch(error){applyProject(before);throw error}
+  schedule()
+ }finally{
+  document.querySelector('main').inert=false
+  document.querySelector('header').inert=false
+  opening=false
+ }
+}
+async function openFile(file){
+ if(!file)return
+ if(!/\.oltl$/i.test(file.name))return say('Solo se admiten proyectos .oltl')
+ try{await restore(await file.text());say('Proyecto abierto · '+projectTitle)}
+ catch{say('El archivo no es un proyecto .oltl válido')}
+}
+$('open').onchange=e=>{const file=e.target.files[0];e.target.value='';openFile(file)}
 $('project').onclick=()=>{
- dialog('Proyecto','')
- const action=(s,fn)=>btn(modal,s,()=>{modal.close();fn()})
- action('Guardar proyecto editable',saveFile)
+ dialog('Proyecto',`<label for="projectName">Nombre del proyecto</label>
+ <div class="row projectName"><input id="projectName" maxlength="56" autocomplete="off" spellcheck="false">
+ <span>.oltl</span><button id="suggestName" aria-label="Sugerir otro nombre" title="Sugerir otro nombre">${icon('shuffle')}</button></div>`)
+ const field=$('projectName')
+ field.value=projectTitle
+ function renameProject(){
+  const prev=projectTitle
+  setName(field.value);field.value=projectTitle
+  if(prev!==projectTitle)schedule()
+ }
+ field.onchange=renameProject
+ field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();renameProject();modal.close();saveFile()}}
+ $('suggestName').onclick=()=>{field.value=newName();renameProject()}
+ const action=(s,fn)=>btn(modal,s,()=>{renameProject();modal.close();return fn()})
+ action('Guardar proyecto .oltl',saveFile).id='saveProject'
+ const note=document.createElement('small')
+ note.className='projectNote'
+ note.textContent='Incluye ambas prendas y el historial, incluso las capas eliminadas que puedas recuperar con Deshacer.'
+ modal.append(note)
+ action('Abrir proyecto .oltl',()=>$('open').click())
  action('Recuperar último borrador local',async()=>{
  try{let s=await localDraft();if(!s)return say('Todavía no hay borrador');await restore(s);say('Borrador recuperado')}catch{say('No se pudo recuperar el borrador')}
  })
  action('Recuperar borrador anterior',async()=>{
- try{const data=await localDraft(null,'previo');if(!data)return say('Todavía no hay una versión anterior');await restore(data);say('Versión anterior recuperada')}catch{say('No se pudo recuperar la versión anterior')}
+ try{const data=await localDraft(null,'oltl:previo');if(!data)return say('Todavía no hay una versión anterior');await restore(data);say('Versión anterior recuperada')}catch{say('No se pudo recuperar la versión anterior')}
  })
- action('Abrir proyecto',()=>$('open').click())
  action('Vaciar prenda actual',()=>change(()=>docs[idx]={layers:[layer('Capa 1')],sel:0}))
- action('Nuevo conjunto en blanco',()=>{clearArea();tool='brush';settings.tip='Redondo';settings.material='Plano';change(()=>docs=[0,1].map(()=>({layers:[layer('Capa 1')],sel:0})))})
-
+ action('Nuevo conjunto en blanco',()=>{
+  // Un conjunto nuevo nunca debe incluir capas del proyecto anterior en su historial.
+  backupPending()
+  applyProject({name:newName(),current:{...initial.current,docs:blankDocs()},editor:initial.editor,
+   timeline:{history:[],future:[]}})
+  schedule()
+ })
  action('Guardar vista del maniquí',()=>{
  let m=canvas(view.width,view.height),c=ctx(m),g=c.createRadialGradient(m.width/2,m.height/2,0,m.width/2,m.height/2,m.height*.75)
  g.addColorStop(0,'#55525a');g.addColorStop(1,'#19191c');c.fillStyle=g;c.fillRect(0,0,m.width,m.height)
  let old=tool;tool='brush';showMask(null);display();c.drawImage(view,0,0);tool=old;if($('status').textContent)status();display()
- m.toBlob(b=>download(b,'OpenLienzo-vista.png'))
+ const name=projectTitle+'-Vista.png'
+ m.toBlob(b=>download(b,name))
  })
  action("Volver al inicio",()=>window.open(document.body.dataset.inicio,"_blank","noopener"))
 }
 for(let [key,id,other] of [['mobileTools','left','right'],['mobileLayers','right','left']])$(key).onclick=()=>{$(other).classList.remove('show');$(id).classList.toggle('show')}
 document.onkeydown=e=>{
+ if(opening)return
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&(!modal.open||$('saveProject')?.isConnected)){
+  e.preventDefault()
+  if(modal.open)$('saveProject').click()
+  else saveFile()
+  return
+ }
  if(!modal.open&&e.key==='Escape'&&document.body.classList.contains('focus')){e.preventDefault();extras.fit(1);return}
  if(modal.open||gesture||['INPUT','SELECT'].includes(e.target.tagName))return
  let key=e.key.toLowerCase()
  if(e.ctrlKey||e.metaKey){
- if(['d','y','z','s'].includes(key)){e.preventDefault();if(key==='d')duplicate();else if(key==='s')saveFile();else $(key==='y'||e.shiftKey?'redo':'undo').click()}return}
+ if(['d','y','z'].includes(key)){e.preventDefault();if(key==='d')duplicate();else $(key==='y'||e.shiftKey?'redo':'undo').click()}return}
  if(key===' '){space=true;e.preventDefault()}
  if(key==='delete')remove()
- if(key==='escape'){controls.off();options();icons();clearArea();$('shelf').hidden=true}
+ if(key==='escape'){controls.off();options();icons();clearArea();$('shelf').hidden=true;schedule()}
  all('#tools button').find(b=>b.querySelector('small').textContent.toLowerCase()===key)?.click()
 }
 document.onkeyup=e=>{if(e.key===' ')space=false};window.onblur=()=>space=false
-const api={object,choose,refresh,schedule,compose,view,display,textures,pack,download,vectorImage,docs:()=>docs,colors:()=>colors(docs),front:y=>({x:295,y:74+y}),
+const api={name:()=>projectTitle,object,choose,refresh,schedule,compose,view,display,textures,pack,download,vectorImage,docs:()=>docs,colors:()=>colors(docs),front:y=>({x:295,y:74+y}),
  resetView(){mode=0;rig.hideArms=false;rig.focus='';rig.walk=false;rig.elbow=rig.knee=0;reset();$('right').classList.remove('show')},
  transparent(){let old=mode;mode=0;rig.clear=true;showMask(null);display();const m=canvas(view.width,view.height);ctx(m).drawImage(view,0,0);rig.clear=false;mode=old;if($('status').textContent)status();display();return m},
  dialog,btn,modal,say,L,doc,change,add,render,layer,area,setArea,reset:clearArea,save,setTip,composite,editText:textTool,editShape,brush:()=>({size,ink}),loadBrush:a=>{size=a.size;ink=a.ink}}
@@ -950,5 +1023,16 @@ function filterLayers(){
 }
 
 handleUI=setupControls({layer:L,save,refresh,render,commands:{duplicate,flip:()=>change(()=>L().flip=!L().flip),crop:extras.crop,remove}})
-docs=[0,1].map(()=>({layers:[layer('Capa 1')],sel:0}));render()
+function blankDocs(){return [0,1].map(()=>({layers:[layer('Capa 1')],sel:0}))}
+docs=blankDocs();render()
+const initial={current:snapshot(),editor:editorState()}
+// También actualizar el borrador al cambiar ajustes sin modificar píxeles.
+document.addEventListener('change',e=>{
+ if(!modal.open&&!opening&&!e.target.matches('input[type=file],#findLayer'))schedule()
+})
+
+document.addEventListener('click',e=>{
+ if(!opening&&e.target.closest('[data-mode],#nav button,#minus,#plus,#zoom,#swap,#wide,#palette button,#shades button'))schedule()
+})
+view.addEventListener('wheel',schedule,{passive:true})
 new ResizeObserver(display).observe(view)

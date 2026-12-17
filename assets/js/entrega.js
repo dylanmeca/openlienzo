@@ -1,10 +1,22 @@
-import {canvas,W,H} from './art.js'
+import {W,H} from './art.js'
 import {raster} from './review.js'
 import {slider,toggle} from './advanced.js'
-export function dateName(date=new Date()){
- return [date.getDate(),date.getMonth()+1,date.getFullYear()%100].map(v=>String(v).padStart(2,'0')).join('-')
+const nouns=['Bruma','Seda','Dalia','Aurora','Trama','Niebla','Luna','Rosa','Marea','Pluma','Vela','Alba','Chispa','Sombra','Estela','Bóveda']
+const adjectives=['Lunar','Dorada','Celeste','Boreal','Solar','Nocturna','Coral','Marina','Escarlata','Silvestre','Polar','Violeta','Azul','Índigo','Ámbar','Carmesí']
+export function newName(){
+ const [a,b,...id]=crypto.getRandomValues(new Uint8Array(6))
+ const code=id.map(i=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[i%32]).join('')
+ return nouns[a%nouns.length]+'-'+adjectives[b%adjectives.length]+'-'+code
 }
-export const projectName=()=>dateName()+'.openlienzo'
+export function cleanName(input){
+ const name=Array.from(input.normalize('NFC')
+  .replace(/[<>:"/\\|?*\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ')
+  .replace(/\s+/g,' ').trim().replace(/(\.oltl)+$/i,'')).slice(0,56).join('')
+  .replace(/^[. ]+|[. ]+$/g,'')
+ return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)?'Mi-'+name:name
+}
+export const garmentName=(name,i)=>name+(i?'-Pantalon.png':'-Camisa.png')
+export const projectBlob=xml=>new Blob([xml],{type:'application/xml;charset=utf-8'})
 const bytes=s=>new TextEncoder().encode(s)
 async function archive(files){
  const data=[],dir=[];let pos=0,len=0
@@ -37,27 +49,28 @@ function sharpen(m,strength){
  c.putImageData(img,0,0);return m
 }
 export function outputs(api){
- const {modal,btn,dialog,compose,textures,pack,download,view,display,docs,idx,say}=api
+ const {modal,btn,dialog,compose,textures,pack,download,docs,say}=api
+ const name=api.name()
  dialog('Exportar','<p>La ropa clásica se exporta en PNG transparente de 585 × 559. La nitidez afecta solo a las prendas de este menú.</p>')
  let sharp=0,add=true
  slider(modal,'Nitidez',0,100,0,v=>sharp=v,'%')
- toggle(modal,'Incluir el proyecto en el ZIP',true,v=>add=v)
+ toggle(modal,'Incluir el proyecto .oltl con su historial',true,v=>add=v)
  const png=m=>new Promise((resolve,reject)=>m.toBlob(b=>b?resolve(b):reject(Error())))
  const make=i=>{compose(i);return png(sharpen(raster(textures[i]),sharp))}
  const action=(s,fn)=>btn(modal,s,async e=>{
  const b=e.currentTarget;b.disabled=true
  try{await fn();modal.close()}catch{say('No se pudo preparar el archivo')}finally{b.disabled=false}
  })
- for(let i of [0,1])action(i?'Pantalón PNG':'Camisa PNG',async()=>download(await make(i),i?'Pantalon.png':'Camisa.png'))
+ for(let i of [0,1])action(i?'Pantalón PNG':'Camisa PNG',async()=>download(await make(i),garmentName(name,i)))
  action('Conjunto ZIP',async()=>{
- const entries=[['Camisa.png',await make(0)],['Pantalon.png',await make(1)]]
- if(add)entries.push([projectName(),new Blob([pack()])])
- download(await archive(entries),dateName()+'.zip')
+ const entries=[[garmentName(name,0),await make(0)],[garmentName(name,1),await make(1)]]
+ if(add)entries.push([name+'.oltl',projectBlob(pack())])
+ download(await archive(entries),name+'.zip')
  })
  action('Maniquí transparente',async()=>{
- const m=api.transparent();download(await png(m),'OpenLienzo-3D.png')
+ const m=api.transparent();download(await png(m),name+'-3D.png')
  })
  const fabrics=docs().flatMap(d=>d.layers.filter(l=>l.fabric).map(l=>({name:l.name,params:l.fabric})))
- action('Materiales y colores',()=>download(new Blob([JSON.stringify({fabrics,colors:api.colors()},null,2)]),'Materiales.json'))
+ action('Ficha de materiales y colores (JSON)',()=>download(new Blob([JSON.stringify({fabrics,colors:api.colors()},null,2)]),name+'-Materiales.json'))
 }
 

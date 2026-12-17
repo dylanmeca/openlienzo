@@ -9,6 +9,7 @@ function offset(f){return f.part?64*f.n:[0,128,192,320][f.n]}
 export function routeImage(o){
  const m=canvas(),c=m.getContext('2d');c.scale(S,S)
  const faces4=faces.slice(o.part*6,o.part*6+4),w=o.part?256:384
+ if(!o.points.length)return m
  const points=o.points.map(p=>p.slice())
  if(o.closed&&points.length>2)points.push(points[0])
  const track=new Path2D()
