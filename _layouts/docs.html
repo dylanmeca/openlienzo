@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="{{ site.lang | default: 'es' | escape }}">
+<head>
+  {% include head.html %}
+  <link rel="stylesheet" href="{{ '/assets/css/docs.css' | relative_url }}">
+  <script defer src="{{ '/assets/js/icons.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/docs.js' | relative_url }}"></script>
+</head>
+<body>
+{% assign articulos = site.posts | sort: 'orden', 'last' %}
+{% assign paginas = site.pages | where: 'url', '/docs/' | concat: articulos %}
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabecera">
+  <div class="barra">
+    <a class="marca" href="{{ '/' | relative_url }}"><img src="{{ '/assets/icon.svg' | relative_url }}" alt="" width="37" height="37">{{ site.openlienzo.nombre | escape }}</a>
+    <a class="seccion" href="{{ '/docs/' | relative_url }}">Documentación</a>
+    <button id="buscar" type="button" aria-label="Buscar en la documentación" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" hidden>
+      <i data-lucide="search"></i><span>Buscar en la guía</span><kbd>Ctrl K</kbd>
+    </button>
+    <a class="github" href="{{ site.openlienzo.footer.github | escape }}" aria-label="GitHub de OpenLienzo" title="GitHub"><i data-lucide="github"></i></a>
+    <a class="editar" href="{{ '/editor/' | relative_url }}" target="_blank" rel="noopener">Abrir editor <i data-lucide="arrow-up-right"></i></a>
+  </div>
+  <div class="menus">
+    <button type="button" aria-expanded="false" aria-controls="paginas"><i data-lucide="menu"></i>Guía</button>
+    <button type="button" aria-expanded="false" aria-controls="temas">En esta página<i data-lucide="chevron-down"></i></button>
+  </div>
+</header>
+<div class="lectura">
+  <nav id="paginas" aria-label="Guías de OpenLienzo">
+    {% for entrada in paginas %}
+      {% assign grupo = entrada.grupo | default: 'Más guías' %}
+      {% if grupo != grupo_anterior %}<p>{{ grupo | escape }}</p>{% endif %}
+      {% assign grupo_anterior = grupo %}
+      {% if entrada.url == page.url %}
+        {% assign actual = forloop.index0 %}
+        {% unless forloop.first %}{% assign indice = actual | minus: 1 %}{% assign anterior = paginas[indice] %}{% endunless %}
+        {% assign siguiente = paginas[forloop.index] %}
+      {% endif %}
+      <a href="{{ entrada.url | relative_url }}" {% if entrada.url == page.url %}aria-current="page"{% endif %}>
+        <i data-lucide="{{ entrada.icono | default: 'file-text' | escape }}"></i>{{ entrada.title | escape }}
+      </a>
+    {% endfor %}
+  </nav>
+  <main id="contenido" tabindex="-1">
+    <div class="utilidades">
+      <nav aria-label="Ruta de la página">
+        <a href="{{ '/' | relative_url }}" aria-label="Inicio"><i data-lucide="house"></i></a>
+        <i data-lucide="chevron-right"></i>
+        <a href="{{ '/docs/' | relative_url }}">Guía</a>
+        <i data-lucide="chevron-right"></i>
+        <span>{{ page.grupo | default: 'Más guías' | escape }}</span>
+      </nav>
+      <button id="copiar" type="button" aria-label="Copiar enlace" hidden><i data-lucide="link-2"></i><span aria-live="polite">Copiar enlace</span></button>
+    </div>
+    <article>
+      <h1>{{ page.title | escape }}</h1>
+      <div id="texto">{{ content }}</div>
+    </article>
+    <nav class="continuar" aria-label="Navegación entre guías">
+      {% if anterior %}<a rel="prev" href="{{ anterior.url | relative_url }}"><i data-lucide="arrow-left"></i><span><small>Anterior</small>{{ anterior.title | escape }}</span></a>{% endif %}
+      {% if siguiente %}<a rel="next" href="{{ siguiente.url | relative_url }}"><span><small>Siguiente</small>{{ siguiente.title | escape }}</span><i data-lucide="arrow-right"></i></a>{% endif %}
+    </nav>
+  </main>
+  {% comment %}Se usan los identificadores ya generados por Kramdown, también si un título se repite.{% endcomment %}
+  {% assign cortes = content | split: '<h' %}
+  <nav id="temas" aria-label="En esta página">
+    <p>En esta página</p>
+    {% for corte in cortes offset:1 %}
+      {% assign apertura = corte | split: '>' | first %}
+      {% assign nivel = apertura | slice: 0 %}
+      {% if '123456' contains nivel and apertura contains 'id="' %}
+        {% assign destino = apertura | split: 'id="' | last | split: '"' | first %}
+        {% assign cierre = '</h' | append: nivel | append: '>' %}
+        {% assign titulo = corte | split: cierre | first | prepend: '<h' | strip_html %}
+        <a href="#{{ destino }}" data-nivel="{{ nivel }}">{{ titulo }}</a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+</div>
+<dialog id="buscador" aria-label="Buscar en la documentación" data-indice="{{ '/assets/docs/busqueda.json' | relative_url }}">
+  <div class="entrada">
+    <i data-lucide="search"></i>
+    <input type="search" aria-label="Buscar en la guía" placeholder="Buscar en la guía" id="consulta" autocomplete="off" autofocus>
+    <button type="button" aria-label="Cerrar búsqueda"><i data-lucide="x"></i></button>
+  </div>
+  <div id="resultados" aria-label="Resultados de búsqueda"></div>
+  <div class="estado" role="status"></div>
+</dialog>
+</body>
+</html>
