@@ -25,9 +25,9 @@ function fileIcon(item){
  const type=item.blob.type,ext=extension(item)
  let icon='File',tone='gray'
  if(item.note){icon='StickyNote';tone='yellow'}
- else if(isImage(item)){icon='FileImage';tone='purple'}
+ else if(isImage(item)){icon='FileImage';tone='teal'}
  else if(type.startsWith('audio/')){icon='FileAudio';tone='pink'}
- else if(type.startsWith('video/')){icon='FileVideo';tone='purple'}
+ else if(type.startsWith('video/')){icon='FileVideo';tone='teal'}
  else if(ext==='pdf'){icon='FileText';tone='red'}
  else if(['xls','xlsx','csv','ods'].includes(ext)){icon='FileSpreadsheet';tone='green'}
  else if(['zip','rar','7z','gz','tar','bz2'].includes(ext)){icon='FileArchive';tone='gold'}
@@ -185,7 +185,7 @@ export function fileManager({insertBitmap,download}){
   el('empty').hidden=!!visible.length
   if(!visible.length){
    const search=!!query,notes=filter==='notes',inbox=filter==='received'
-   el('emptyTitle').textContent=search?'Sin resultados':notes?'Tus notas':inbox?'Aún no has recibido archivos':'Arrastra tus archivos aquí'
+   el('emptyTitle').textContent=search?'Sin resultados':notes?'Tus notas':inbox?'Aún no has recibido archivos':matchMedia('(pointer: coarse)').matches?'Agrega tu primer archivo':'Arrastra tus archivos aquí'
    el('emptyHint').textContent=search?'Prueba con otro nombre o cambia de carpeta.':notes?'Guarda ideas y compártelas con otro dispositivo.':inbox?'Conecta otro dispositivo para recibir archivos y notas.':'Guarda cualquier formato en este navegador. Solo las imágenes compatibles se pueden añadir al editor.'
    const target=search?null:notes?'new':inbox?'devices':'upload'
    el('emptyAction').textContent=search?'Borrar búsqueda':notes?'Crear nota':inbox?'Conectar dispositivo':'Elegir archivos'

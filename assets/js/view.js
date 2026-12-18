@@ -182,9 +182,12 @@ export function draw(cv,tex,pants,mode,skin,smile,sel,pose){
  if(!gl){c.fillStyle='#eee';c.textAlign='center';c.font='14px Arial';c.fillText('Activa WebGL 2 o elige la vista 2D',w/2,h/2);return}
  rect={w,h}
  let width=pose>.45?475:350
- scale=Math.max(.18,Math.min((h-116)/342,w/width)*camera.zoom)
+ // En móvil las barras ya tienen su propio espacio fuera del lienzo.
+ const mobile=document.body.classList.contains('mobile')
+ const padding=mobile?Math.min(32,h*.11):116
+ scale=Math.max(.12,Math.min((h-padding)/342,w/width)*camera.zoom)
  let k=scale
- let cx=w/2+camera.x,cy=h/2+12+camera.y
+ let cx=w/2+camera.x,cy=h/2+(mobile?-5*scale:12)+camera.y
  c.save();c.beginPath();c.rect(0,0,w,h);c.clip()
  if(!rig.clear){c.translate(cx,cy+162*k);c.scale(k,k)
  c.lineWidth=.65;c.strokeStyle='#ffffff0b';c.beginPath()

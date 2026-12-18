@@ -177,7 +177,7 @@ export function atelier(api,ctrl){
  plane.replaceChildren();pins=[];box.replaceChildren()
  const title=document.createElement('h2');title.textContent='Confección 3D';box.append(title)
  const nav=document.createElement('div');nav.id='stages';box.append(nav)
- pages.forEach((name,i)=>btn(nav,name,()=>{page=i;panel();if(innerWidth<=880&&[1,2,3,5,6].includes(i))left.classList.remove('show')}).classList.toggle('active',page===i))
+ pages.forEach((name,i)=>btn(nav,name,()=>{page=i;panel();if([1,2,3,5,6].includes(i))api.mobilePanel(null)}).classList.toggle('active',page===i))
  const help=document.createElement('p');box.append(help)
  help.textContent=['Arrastra los puntos de las mangas y el bajo. Se ajustan a la muñeca al acercarse.','Dibuja el cuello de un hombro al otro sobre el pecho. Arrastra los puntos para corregirlo.','Toca una muñeca para añadir o quitar el puño. Arrastra su borde superior.','Toca el torso para rodearlo con una franja. Arrastra el punto central para moverla.','Ajusta el acabado compartido del cuello, el bajo, la abertura y los puños.','Traza una línea sobre el pecho. Los botones se distribuyen a lo largo de la curva.','Dibuja un contorno en una cara del torso o de la manga. Al soltar se cerrará y recortará la tela.'][page]
  $('directLabel').textContent=pages[page]
@@ -247,7 +247,7 @@ export function atelier(api,ctrl){
  if(L().atelier&&(L().lock||!L().visible))return say('Selecciona una capa visible y desbloqueada')
  api.choose('brush');api.reset();api.resetView();rig.finalView=false
  if(!L().atelier){const l=api.layer('Camisa 3D');make(l,init());api.add(l)}
- current=L();page=0;left.classList.add('tailoring');if(innerWidth<=880)left.classList.add('show');left.scrollTop=0
+ current=L();page=0;left.classList.add('tailoring');api.mobilePanel('tailor');left.scrollTop=0
  $('directBar').hidden=false;$('directUndo').hidden=true
  panel();render()
  }

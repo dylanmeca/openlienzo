@@ -1,3 +1,4 @@
+import {mobileEditor} from './movil.js'
 import {fileManager} from './archivos.js'
 import {atelier} from './sastreria.js'
 import {newName,cleanName,garmentName,projectBlob,outputs} from './entrega.js'
@@ -8,7 +9,7 @@ import {accessory} from './adornos.js'
 import {direct} from './directo.js'
 import {variants,colors,graded} from './tintes.js'
 import {mesh,warp} from './malla.js'
-let controls
+let controls,mobile
 import {extensions} from './extras.js'
 import {setupControls} from './handles.js'
 import {defaults} from './studio.js'
@@ -240,6 +241,8 @@ function remove(){if(!L().lock)change(()=>{layers().splice(doc().sel,1);if(!laye
 function slider(label,min,max,v,suffix,fn,record=false){
  let el=document.createElement('label'),o=document.createElement('output'),r=document.createElement('input')
  el.textContent=label;o.textContent=v+suffix;r.type='range';r.min=min;r.max=max;r.value=v
+ if(label==='Tamaño')r.dataset.control='size'
+ if(label==='Opacidad')r.dataset.control='ink'
  let started=false;r.oninput=()=>{if(record&&!started){save();started=true}o.textContent=r.value+suffix;fn(+r.value)}
  r.onchange=()=>started=false;el.append(o,r);$('options').append(el)
 }
@@ -338,7 +341,7 @@ function options(){
 function choose(t){
  controls?.off()
  if(t!==tool)$('right').scrollTop=0
- if(window.innerWidth<=880&&t!=='type')$('left').classList.remove('show')
+ mobile?.close();mobile?.paintMode()
  if(t!=='lasso'&&trace.length){trace=[];showMask(lasso)}
  
 
@@ -570,15 +573,18 @@ function focusBody(name,position){
  display()
 }
 view.ondblclick=e=>{
+ if(mobile?.navigating())return
  if(mode===0&&tool==='move'&&!L().obj){const p=where(e);if(p?.body)focusBody(p.body,p);return}
  if(tool!=='move'||!L().obj||L().lock||L().fixed)return
  if(L().decoration)accessory(api,L());else if(L().text)textTool(L());else extras.crop()
 }
-function start(e){
+function start(e,cv=e.currentTarget){
  if(gesture)return
  if(rig.walk){rig.walk=false;display();say('Movimiento en pausa para editar')}
- const cv=e.currentTarget,p=where(e);cv.setPointerCapture(e.pointerId)
+ const p=where(e,cv)
+ if(e.pointerType!=='touch'||cv!==view)cv.setPointerCapture(e.pointerId)
  let kind=space||e.shiftKey||e.button===1?'pan':e.button===2||!p?(mode===1?'pan':'orbit'):tool
+ if(cv===view&&mobile?.navigating())kind=mode===1?'pan':'orbit'
  if(cv===uv&&!p)return
 
  if(p&&!['orbit','pan'].includes(kind)&&controls.intercept(p,e))return
@@ -647,7 +653,14 @@ function end(e){
  finishStroke(gesture,L())
  gesture=null;prefix=null;$('snapx').hidden=$('snapy').hidden=true;if(frame)refresh();panel();icons()
 }
-let touches=new Map(),pinch,hold,dual,lastTap=0
+let touches=new Map(),pinch,hold,dual,lastTap=0,touchStart
+// Esperar al primer movimiento o al toque completo evita pintar al iniciar un pellizco.
+function startTouch(){
+ const first=touchStart
+ touchStart=null
+ if(!first)return
+ start(first,view)
+}
 function touchInfo(){let [[x,y],[a,b]]=[...touches.values()];return {angle:Math.atan2(b-y,a-x),x:(x+a)/2,y:(y+b)/2,d:Math.max(1,Math.hypot(x-a,y-b))}}
 for(let cv of [uv,view]){
  cv.oncontextmenu=e=>e.preventDefault();cv.onpointerdown=e=>{
@@ -655,19 +668,27 @@ for(let cv of [uv,view]){
  if(e.pointerType==='touch'&&cv===view){
  touches.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId)
  if(touches.size>1){
- clearTimeout(hold);dual={at:performance.now(),moved:false}
+ clearTimeout(hold);touchStart=null;dual={at:performance.now(),moved:false}
  if(gesture&&!['lasso','scan-line','pan','orbit'].includes(gesture.kind))travel(history,future)
  gesture=null;pinch=touchInfo();return
- }}
- start(e);if(gesture&&e.pointerType==='pen')gesture.pen=true
- if(e.pointerType==='touch'&&gesture?.kind==='brush'){
- let g=gesture;clearTimeout(hold)
+ }
+ if(!controls.active()&&!mobile?.navigating()){
+ touchStart=e
+ clearTimeout(hold)
+ if(tool==='brush'&&settings.tip!=='Clonar'&&where(e,view)){
  hold=setTimeout(()=>{
- if(gesture!==g||touches.size!==1)return
- gesture=null;travel(history,future)
- let p=g.start,v=ctx(textures[idx]).getImageData(p.x*S,p.y*S,1,1).data;color(v[3]?toHex(v):skin);say('Color '+$('hex').value)
+ if(touchStart!==e||touches.size!==1)return
+ const p=where(e,view)
+ if(!p)return
+ touchStart=null
+ const v=ctx(textures[idx]).getImageData(p.x*S,p.y*S,1,1).data
+ color(v[3]?toHex(v):skin);say('Color '+$('hex').value)
  },570)
  }
+ return
+ }
+ }
+ start(e);if(gesture&&e.pointerType==='pen')gesture.pen=true
  }
  cv.onpointermove=e=>{
  if(cv===view&&e.pointerType==='mouse'){
@@ -676,11 +697,27 @@ for(let cv of [uv,view]){
  cur.style.left=e.clientX-r.left+'px';cur.style.top=e.clientY-r.top+'px';cur.style.width=cur.style.height=size*scale+'px'
  }
  if(touches.has(e.pointerId))touches.set(e.pointerId,[e.clientX,e.clientY])
+ if(touchStart?.pointerId===e.pointerId){
+  if(Math.hypot(e.clientX-touchStart.clientX,e.clientY-touchStart.clientY)<3)return
+  clearTimeout(hold);startTouch()
+ }
  if(pinch&&touches.size>=2){
- let n=touchInfo();if(dual&&Math.abs(n.d-pinch.d)+Math.hypot(n.x-pinch.x,n.y-pinch.y)>2)dual.moved=true;camera.yaw+=n.angle-pinch.angle;camera.x+=n.x-pinch.x;camera.y+=n.y-pinch.y;camera.zoom=Math.max(.45,Math.min(5,camera.zoom*n.d/pinch.d));pinch=n;display();return
+ const n=touchInfo(),r=view.getBoundingClientRect()
+ if(dual&&Math.abs(n.d-pinch.d)+Math.hypot(n.x-pinch.x,n.y-pinch.y)>2)dual.moved=true
+ if(mode!==1)camera.yaw+=n.angle-pinch.angle
+ const zoom=Math.max(.45,Math.min(5,camera.zoom*n.d/pinch.d)),ratio=zoom/camera.zoom
+ const cx=r.left+r.width/2,cy=r.top+r.height/2
+ camera.x=n.x-cx-(pinch.x-cx-camera.x)*ratio
+ camera.y=n.y-cy-(pinch.y-cy-camera.y)*ratio
+ camera.zoom=zoom;pinch=n;display();return
  }move(e)}
  cv.onpointerleave=()=>$('cursor').hidden=true
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{
+ if(touchStart?.pointerId===e.pointerId){
+  clearTimeout(hold)
+  if(e.type==='pointerup')startTouch()
+  else touchStart=null
+ }
  if(touches.delete(e.pointerId)&&!touches.size&&dual){
  let now=performance.now()
  if(!dual.moved&&now-dual.at<290){
@@ -688,7 +725,7 @@ for(let cv of [uv,view]){
  }
  dual=null
  }
- if(touches.size<2)pinch=null
+ if(touches.size<2&&pinch){pinch=null;schedule()}
  end(e)
  }
  cv.ondragover=e=>e.preventDefault()
@@ -703,6 +740,7 @@ for(let cv of [uv,view]){
 }
 view.onwheel=e=>{e.preventDefault();camera.zoom=Math.min(5,Math.max(.45,camera.zoom*Math.exp(-e.deltaY*.0015)));display()}
 function object(name,img,p,meta={}){
+ mobile?.close();mobile?.paintMode()
  let l=layer(name,img,p?.x??(idx?249:295),p?.y??(idx?411:138));l.obj=true;Object.assign(l,meta)
  tool='move';$('right').scrollTop=0;add(l);say('Arrastra el elemento para moverlo')
 }
@@ -713,7 +751,7 @@ function setTip(t){
 function shelf(){
  $('shelf').replaceChildren()
  for(let name of tips){
- let b=btn($('shelf'),name,()=>{if(name==='Personalizado')$('tipFile').click();else setTip(name);$('shelf').hidden=true})
+ let b=btn($('shelf'),name,()=>{if(name==='Personalizado')$('tipFile').click();else setTip(name);$('shelf').hidden=true;mobile?.close()})
  b.classList.toggle('active',settings.tip===name)
  let pic=canvas(168,60);preview(ctx(pic),name,$('color').value,$('second').value);b.prepend(pic)
  }
@@ -876,6 +914,7 @@ function pack(){
  return writeOLTL({name:projectTitle,current:snapshot(),editor:editorState(),timeline:{history,future}})
 }
 function applyProject({name,current,editor,timeline}){
+ mobile?.close();mobile?.paintMode()
  const custom=asCanvas(editor.settings.custom)
  ;({history,future}=timeline)
  ;({tool,mode,size,ink,scope,mirror,areaMode,areaShape,wandTolerance,wandGlobal,depth,
@@ -983,9 +1022,9 @@ $('project').onclick=()=>{
  })
  action("Volver al inicio",()=>window.open(document.body.dataset.inicio,"_blank","noopener"))
 }
-for(let [key,id,other] of [['mobileTools','left','right'],['mobileLayers','right','left']])$(key).onclick=()=>{$(other).classList.remove('show');$(id).classList.toggle('show')}
 document.onkeydown=e=>{
- if(opening||$('fm-main').open)return
+ if(opening||$('fm-main').open||$('croma')?.open)return
+ if(!modal.open&&e.key==='Escape'&&mobile?.visible()){e.preventDefault();mobile.close();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&(!modal.open||$('saveProject')?.isConnected)){
   e.preventDefault()
   if(modal.open)$('saveProject').click()
@@ -1003,8 +1042,8 @@ document.onkeydown=e=>{
  all('#tools button').find(b=>b.querySelector('small').textContent.toLowerCase()===key)?.click()
 }
 document.onkeyup=e=>{if(e.key===' ')space=false};window.onblur=()=>space=false
-const api={name:()=>projectTitle,object,choose,refresh,schedule,compose,view,display,textures,pack,download,vectorImage,docs:()=>docs,colors:()=>colors(docs),front:y=>({x:295,y:74+y}),
- resetView(){mode=0;rig.hideArms=false;rig.focus='';rig.walk=false;rig.elbow=rig.knee=0;reset();$('right').classList.remove('show')},
+const api={mobilePanel:name=>mobile?.open(name),name:()=>projectTitle,object,choose,refresh,schedule,compose,view,display,textures,pack,download,vectorImage,docs:()=>docs,colors:()=>colors(docs),front:y=>({x:295,y:74+y}),
+ resetView(){mode=0;rig.hideArms=false;rig.focus='';rig.walk=false;rig.elbow=rig.knee=0;reset();mobile?.close()},
  transparent(){let old=mode;mode=0;rig.clear=true;showMask(null);display();const m=canvas(view.width,view.height);ctx(m).drawImage(view,0,0);rig.clear=false;mode=old;if($('status').textContent)status();display();return m},
  dialog,btn,modal,say,L,doc,change,add,render,layer,area,setArea,reset:clearArea,save,setTip,composite,editText:textTool,editShape,brush:()=>({size,ink}),loadBrush:a=>{size=a.size;ink=a.ink}}
 controls=atelier(api,direct(api))
@@ -1036,6 +1075,7 @@ function filterLayers(){
 handleUI=setupControls({layer:L,save,refresh,render,commands:{duplicate,flip:()=>change(()=>L().flip=!L().flip),crop:extras.crop,remove}})
 function blankDocs(){return [0,1].map(()=>({layers:[layer('Capa 1')],sel:0}))}
 docs=blankDocs();render()
+mobile=mobileEditor({choose,shelf,say})
 const initial={current:snapshot(),editor:editorState()}
 // También actualizar el borrador al cambiar ajustes sin modificar píxeles.
 document.addEventListener('change',e=>{
