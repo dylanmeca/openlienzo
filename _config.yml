@@ -24,6 +24,12 @@ webmaster_verifications:
 defaults:
   - scope:
       path: ""
+      type: posts
+    values:
+      layout: docs
+      permalink: /docs/:title/
+  - scope:
+      path: ""
       type: pages
     values:
       image:
