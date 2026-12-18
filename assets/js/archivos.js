@@ -71,13 +71,13 @@ export function fileManager({insertBitmap,download}){
   el('search').value=''
   el('sort').value='date'
  }
- async function load(){
+ async function load(received=false){
   const version=++loadVersion
   try{
    const result=await library.list()
    if(!main.open||version!==loadVersion)return
    items=result
-   render()
+   render(received)
   }catch(error){notify(storageError(error))}
  }
  async function save(entries,received=false){
@@ -90,7 +90,7 @@ export function fileManager({insertBitmap,download}){
    anchor=ids[0]
    box.scrollTop=0
   }
-  await load()
+  await load(received)
   if(!received)box.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'})
  }
  async function receive({name,blob,note}){
@@ -169,7 +169,7 @@ export function fileManager({insertBitmap,download}){
   b.ondblclick=e=>{if(!e.target.closest('.fm-check'))show(item)}
   return b
  }
- function render(){
+ function render(received=false){
   const query=el('search').value.trim().toLocaleLowerCase('es')
   visible=items.filter(x=>categories[filter](x)&&x.name.toLocaleLowerCase('es').includes(query)).sort(compare[el('sort').value])
   selection=new Set(selected().map(x=>x.id))
@@ -192,8 +192,12 @@ export function fileManager({insertBitmap,download}){
    el('emptyAction').onclick=()=>{if(target)el(target).click();else{el('search').value='';render()}}
   }
   if(!viewer.hidden){
-   if(selection.size===1)return show(selected()[0])
-   exitPreview()
+   if(selection.size!==1)exitPreview()
+   else if(!received)return show(selected()[0])
+   else{
+    // La llegada de archivos no debe reiniciar la reproducción ni cambiar el foco.
+    updateIndex(selected()[0])
+   }
   }
   sync()
  }
@@ -264,6 +268,10 @@ export function fileManager({insertBitmap,download}){
   box.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:'nearest'})
  }
 
+ function updateIndex(item){
+  el('index').textContent=(visible.indexOf(item)+1)+' / '+visible.length
+  el('prev').disabled=el('next').disabled=visible.length<2
+ }
  function show(item){
   if(!item)return
   selection=new Set([item.id]);anchor=item.id
@@ -271,8 +279,7 @@ export function fileManager({insertBitmap,download}){
   disposePreview()
   sync()
   el('filename').textContent=item.name
-  el('index').textContent=(visible.indexOf(item)+1)+' / '+visible.length
-  el('prev').disabled=el('next').disabled=visible.length<2
+  updateIndex(item)
   el('info').textContent=[label(item),bytes(item.blob.size),new Date(item.date).toLocaleString('es-PE'),item.received?'Recibido':'Local'].join('  ·  ')
   const blob=item.blob,type=blob.type
   function fallback(){

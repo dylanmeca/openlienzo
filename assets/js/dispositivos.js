@@ -29,8 +29,8 @@ function validEntry(file){
 export function devicePanel({selected,receive,notify}){
  const dialog=el('link'),accept=el('accept'),reject=el('reject'),stop=el('stop'),result=el('result')
  const state=el('state'),progress=el('progress'),code=el('code'),remote=el('remote')
- let peer,conn,local,phase='off',job,timer,generation=0
- const paired=()=>['paired','offered','confirm','sending','receiving','saving'].includes(phase)
+ let peer,conn,local,phase='off',job,timer,generation=0,pending
+ const paired=()=>['paired','offered','sending','receiving','saving'].includes(phase)
  const other=()=>pretty(conn.peer.slice(prefix.length))
  const show=()=>{if(!dialog.open)dialog.showModal()}
  function info(message){
@@ -65,7 +65,7 @@ export function devicePanel({selected,receive,notify}){
  function shutdown(message=''){
   generation++
   const old=peer
-  peer=conn=job=null
+  peer=conn=job=pending=null
   setPhase('off',message)
   old?.destroy()
   if(message&&!dialog.open&&el('main').open)notify(message)
@@ -74,13 +74,13 @@ export function devicePanel({selected,receive,notify}){
   job=null
   setPhase('paired','Conectado con '+other())
   const count=selected().length
-  if(count)ask(count===1?'Enviar selección':'Enviar '+count+' elementos',offer)
+  if(count)ask(count===1?'Enviar selección':'Enviar '+count+' elementos',()=>offer())
   else ask('Elegir archivos',()=>dialog.close())
-  info(message||'Elige archivos o notas en Mis archivos y pulsa Enviar.')
+  info(message||'Pulsa Enviar en Mis archivos. Los archivos y las notas se guardan automáticamente en Recibidos.')
  }
  function resetConnection(message){
   const old=conn
-  conn=job=null
+  conn=job=pending=null
   old?.close()
   if(peer?.open){
    setPhase('ready','Listo para conectar')
@@ -99,6 +99,8 @@ export function devicePanel({selected,receive,notify}){
      !link.peer.startsWith(prefix)||!validCode(link.peer.slice(prefix.length))){
    link.close();return
   }
+  // Una selección pendiente solo puede enviarse al ID que el usuario marque.
+  if(incoming)pending=null
   conn=link
   setPhase('dial','Conectando con '+other()+'…')
   timeout(25000)
@@ -111,7 +113,7 @@ export function devicePanel({selected,receive,notify}){
    if(incoming){
     if(el('form').open)return resetConnection('Solicitud omitida mientras editabas.')
     show()
-    setPhase('request',other()+' quiere conectarse. Comprueba el ID antes de aceptar.')
+    setPhase('request',other()+' quiere conectarse. Si aceptas, sus archivos y notas se guardarán automáticamente en Recibidos.')
     stop.hidden=true
     ask('Aceptar conexión',()=>{
      if(link!==conn||phase!=='request')return
@@ -172,8 +174,7 @@ export function devicePanel({selected,receive,notify}){
  el('hideLink').onclick=()=>dialog.close()
  dialog.onclose=()=>{
   if(dialog.open)return
-  if(phase==='confirm')reject.click()
-  else if(!paired()&&phase!=='off')shutdown()
+  if(!paired()&&phase!=='off')shutdown()
  }
  window.addEventListener('pagehide',()=>shutdown())
  function open(){
@@ -182,12 +183,12 @@ export function devicePanel({selected,receive,notify}){
   else if(phase==='paired')idle()
  }
  function send(){
-  if(phase!=='paired')return open()
-  show()
-  offer()
+  if(phase==='paired')return offer()
+  if(phase==='off'||phase==='ready')pending=selected()
+  open()
  }
 
- // Un lote a la vez. El receptor revisa el manifiesto antes de recibir los bytes.
+ // El canal admite un lote a la vez. Los equipos coordinan el envío sin otro diálogo.
  function begin(files,outgoing){
   job={files,outgoing,index:0,offset:0,parts:[],done:0,total:files.reduce((n,f)=>n+f.size,0)}
   el('manifest').replaceChildren(...files.map(f=>{
@@ -198,9 +199,8 @@ export function devicePanel({selected,receive,notify}){
   el('summary').textContent=files.length+(files.length===1?' elemento':' elementos')+' · '+bytes(job.total)
   progress.value=0
  }
- function offer(){
+ function offer(entries=selected()){
   if(phase!=='paired')return
-  const entries=selected()
   if(!entries.length)return
   const files=entries.map(({name,blob,note})=>({name,type:blob.type,size:blob.size,note}))
   const message={kind:'offer',files}
@@ -209,24 +209,17 @@ export function devicePanel({selected,receive,notify}){
    return info('Reduce la selección o acorta los nombres. Puedes enviar hasta 50 elementos a la vez.')
   }
   begin(files,entries)
-  setPhase('offered','Esperando que '+other()+' acepte el envío…')
+  setPhase('offered','Preparando envío a '+other()+'…')
+  if(!dialog.open)notify('Enviando a '+other()+'…')
   write(message)
  }
  function incoming(files){
-  if(phase==='offered'||el('form').open){write({kind:'busy'});return}
+  if(phase==='offered'){write({kind:'busy'});return}
   if(phase!=='paired'||!Array.isArray(files)||!files.length||files.length>50||!files.every(validEntry))throw Error()
-  show()
   begin(files)
-  setPhase('confirm',other()+' quiere enviarte estos elementos. Guárdalos solo si reconoces su origen.')
-  stop.hidden=true
-  ask('Aceptar y guardar',()=>{
-   if(phase!=='confirm')return
-   setPhase('receiving','Recibiendo de '+other())
-   write({kind:'ready'})
-  },()=>{
-   write({kind:'decline'})
-   idle('Envío rechazado.')
-  })
+  setPhase('receiving','Recibiendo de '+other())
+  if(!dialog.open)notify('Recibiendo de '+other()+'…')
+  write({kind:'ready'})
  }
  function update(){
   const count=job.files.length,ratio=(job.done+job.offset)/(job.total||1)
@@ -268,6 +261,7 @@ export function devicePanel({selected,receive,notify}){
     if(!el('viewer').hidden)el('back').click()
     el('categories').querySelector('[data-filter="received"]').click()
    })
+   else ask('Volver a mis archivos',()=>dialog.close())
   }else if(job.outgoing)transmit(job)
   else setPhase('receiving','Recibiendo de '+other())
  }
@@ -295,7 +289,13 @@ export function devicePanel({selected,receive,notify}){
   }
   if(typeof data!=='string'||data.length>maxOffer)throw Error()
   const msg=JSON.parse(data)
-  if(phase==='wait'&&msg.kind==='paired')return idle()
+  if(phase==='wait'&&msg.kind==='paired'){
+   const entries=pending
+   pending=null
+   idle()
+   if(entries?.length)offer(entries)
+   return
+  }
   if(!paired())throw Error()
   if(msg.kind==='offer')return incoming(msg.files)
   if(phase==='offered'){
