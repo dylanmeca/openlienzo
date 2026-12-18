@@ -1,0 +1,65 @@
+<!-- En móvil los controles del escritorio se distribuyen entre estas zonas. -->
+<div id="mView" class="m-ui">
+  <div id="mModes" role="group" aria-label="Vista del lienzo"></div>
+  <button id="mOrbit" aria-label="Girar con un dedo" aria-pressed="false"><i data-lucide="hand"></i><span>Girar</span></button>
+  <button id="mReset" aria-label="Restablecer la vista"><i data-lucide="scan"></i><span>100%</span></button>
+  <button id="mExit" aria-label="Salir del modo inmersivo" data-action="wide"><i data-lucide="minimize-2"></i></button>
+</div>
+<div id="mContext" class="m-ui">
+  <div id="mPaint">
+    <button id="mTips" data-sheet="tips" aria-label="Elegir pincel"><canvas width="168" height="60"></canvas><i data-lucide="chevron-up"></i></button>
+    <label>Tamaño <output for="mSize"></output><input id="mSize" type="range" min="1" max="80"></label>
+    <label>Opacidad <output for="mInk"></output><input id="mInk" type="range" min="1" max="100"></label>
+    <button id="mErase" aria-label="Borrador"><i data-lucide="eraser"></i></button>
+  </div>
+</div>
+<div id="mSheet" class="m-ui" role="region" aria-labelledby="mTitle" hidden>
+  <div id="mGrip">
+    <button id="mBack" aria-label="Volver a Más" data-sheet="more"><i data-lucide="chevron-left"></i></button>
+    <h2 id="mTitle"></h2>
+    <button id="mExpand" aria-label="Ampliar panel" aria-expanded="false"><i data-lucide="chevron-up"></i></button>
+    <button id="mClose" aria-label="Cerrar panel"><i data-lucide="x"></i></button>
+  </div>
+  <div id="mScroll">
+    <div id="m-tools" hidden></div>
+    <div id="m-colors" hidden><button class="m-extra" data-action="extract"><i data-lucide="image"></i>Extraer paleta de imagen</button></div>
+    <div id="m-tips" hidden></div>
+    <div id="m-options" hidden></div>
+    <div id="m-layers" hidden></div>
+    <div id="m-tailor" hidden></div>
+    <div id="m-zones" hidden></div>
+    <div id="m-map" hidden></div>
+    <div id="m-more" hidden>
+      <div class="m-grid">
+        <button data-action="saveFile"><i data-lucide="save"></i>Guardar .oltl</button>
+        <button data-action="moreExport"><i data-lucide="share"></i>Exportar…</button>
+        <button data-action="settings"><i data-lucide="settings"></i>Maniquí</button>
+        <button data-action="review"><i data-lucide="scan-eye"></i>Revisar</button>
+        <button data-action="cloth"><i data-lucide="layers-2"></i>Tejidos</button>
+        <button data-sheet="zones"><i data-lucide="scan"></i>Selección</button>
+        <button data-sheet="map"><i data-lucide="grid-2x2"></i>Mapa UV</button>
+        <button data-action="wide"><i data-lucide="maximize-2"></i>Inmersivo</button>
+      </div>
+      <h3>Confección y acabados</h3>
+      <div id="mDesign"></div>
+      <h3>Vista y cámara</h3>
+      <div id="mCamera">
+        <button data-action="prev" aria-label="Girar a la izquierda"><i data-lucide="arrow-left"></i></button>
+        <button data-action="up" aria-label="Girar arriba"><i data-lucide="arrow-up"></i></button>
+        <button data-action="down" aria-label="Girar abajo"><i data-lucide="arrow-down"></i></button>
+        <button data-action="next" aria-label="Girar a la derecha"><i data-lucide="arrow-right"></i></button>
+        <button data-action="minus" aria-label="Alejar"><i data-lucide="minus"></i></button>
+        <button data-action="plus" aria-label="Acercar"><i data-lucide="plus"></i></button>
+      </div>
+      <label id="mFinish">Acabado del visor</label><label id="mWork">Espacio de trabajo</label>
+      <p>Usa dos dedos para acercar o desplazar la vista. En 3D, gira los dedos para rotar el maniquí. Mantén pulsado con el pincel para tomar un color.</p>
+    </div>
+  </div>
+</div>
+<nav id="mDock" class="m-ui" aria-label="Edición">
+  <button id="mobileTools" data-sheet="tools" aria-label="Herramientas"><span class="m-icon"><i data-lucide="brush"></i><i data-lucide="chevron-up"></i></span><span id="mToolName">Pincel</span></button>
+  <button data-sheet="colors" aria-label="Color"><span id="mSwatch"></span>Color</button>
+  <button id="mImage" aria-label="Imagen"><i data-lucide="image-plus"></i>Imagen</button>
+  <button data-sheet="options" aria-label="Ajustes"><i data-lucide="sliders-horizontal"></i>Ajustes</button>
+  <button id="mobileLayers" data-sheet="layers" aria-label="Capas"><span class="m-icon"><i data-lucide="layers-3"></i><span id="mLayerCount"></span></span>Capas</button>
+</nav>
