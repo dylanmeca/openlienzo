@@ -1,3 +1,4 @@
+import {fileManager} from './archivos.js'
 import {atelier} from './sastreria.js'
 import {newName,cleanName,garmentName,projectBlob,outputs} from './entrega.js'
 import {writeOLTL,readOLTL} from './oltl.js'
@@ -169,7 +170,7 @@ function bounds(l){
 let animating=false
 function tick(){
  if(!rig.walk){animating=false;return}
- if(!gesture&&!modal.open&&!document.hidden)draw(view,textures,!!idx,mode,skin,smile,null,pose)
+ if(!gesture&&!modal.open&&!$('fm-main').open&&!document.hidden)draw(view,textures,!!idx,mode,skin,smile,null,pose)
  requestAnimationFrame(tick)
 }
 function display(){
@@ -337,11 +338,11 @@ function options(){
 function choose(t){
  controls?.off()
  if(t!==tool)$('right').scrollTop=0
- if(window.innerWidth<=880&&t!=='type'&&t!=='image-plus')$('left').classList.remove('show')
+ if(window.innerWidth<=880&&t!=='type')$('left').classList.remove('show')
  if(t!=='lasso'&&trace.length){trace=[];showMask(lasso)}
  
 
- if(t==='image-plus')return $('upload').click()
+ if(t==='image-plus')return openFiles()
  if(t==='type')return textTool()
  tool=t;options();icons();display()
 }
@@ -726,14 +727,17 @@ $('tipFile').onchange=async e=>{
 
 async function importFile(file,p){
  try{
- const bmp=await createImageBitmap(file),full=bmp.width===W&&bmp.height===H
- let r=full&&!p?S:Math.min(512/bmp.width,512/bmp.height),img=canvas(Math.max(1,bmp.width*r),Math.max(1,bmp.height*r))
- ctx(img).drawImage(bmp,0,0,img.width,img.height);bmp.close()
- if(full&&!p)add(layer(file.name,img))
- else {object(file.name,img,p);L().k=.25;render()}
+ insertBitmap(file.name,await createImageBitmap(file),p)
  }catch{say('No se pudo abrir la imagen')}
 }
-$('upload').onchange=e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value=''}
+function insertBitmap(name,bmp,p){
+ const full=bmp.width===W&&bmp.height===H
+ let r=full&&!p?S:Math.min(512/bmp.width,512/bmp.height),img=canvas(Math.max(1,bmp.width*r),Math.max(1,bmp.height*r))
+ try{ctx(img).drawImage(bmp,0,0,img.width,img.height)}finally{bmp.close()}
+ if(full&&!p)add(layer(name,img))
+ else {object(name,img,p);L().k=.25;render()}
+}
+const openFiles=fileManager({insertBitmap,download})
 function dialog(title,html){
  modal.oninput=null;modal.scrollTop=0;modal.innerHTML='<h2>'+title+'<button class="close" title="Cerrar">'+icon('x')+'</button></h2>'+html
  modal.querySelector('.close').onclick=()=>modal.close();icons();if(!modal.open)modal.showModal()
@@ -981,7 +985,7 @@ $('project').onclick=()=>{
 }
 for(let [key,id,other] of [['mobileTools','left','right'],['mobileLayers','right','left']])$(key).onclick=()=>{$(other).classList.remove('show');$(id).classList.toggle('show')}
 document.onkeydown=e=>{
- if(opening)return
+ if(opening||$('fm-main').open)return
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&(!modal.open||$('saveProject')?.isConnected)){
   e.preventDefault()
   if(modal.open)$('saveProject').click()
@@ -1035,7 +1039,7 @@ docs=blankDocs();render()
 const initial={current:snapshot(),editor:editorState()}
 // También actualizar el borrador al cambiar ajustes sin modificar píxeles.
 document.addEventListener('change',e=>{
- if(!modal.open&&!opening&&!e.target.matches('input[type=file],#findLayer'))schedule()
+ if(!modal.open&&!opening&&!$('fm-main').open&&!e.target.matches('input[type=file],#findLayer'))schedule()
 })
 
 document.addEventListener('click',e=>{
