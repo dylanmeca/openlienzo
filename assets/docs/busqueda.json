@@ -1,0 +1,15 @@
+---
+layout: null
+sitemap: false
+---
+{% assign articulos = site.posts | sort: 'orden', 'last' %}
+{% assign paginas = site.pages | where: 'url', '/docs/' | concat: articulos %}
+[
+{% for entrada in paginas %}
+  {
+    "titulo": {{ entrada.title | jsonify }},
+    "url": {{ entrada.url | relative_url | jsonify }},
+    "texto": {{ entrada.content | markdownify | jsonify }}
+  }{% unless forloop.last %},{% endunless %}
+{% endfor %}
+]

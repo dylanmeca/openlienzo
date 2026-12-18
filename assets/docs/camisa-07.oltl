@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oltl version="2" nombre="Camisa 07">
+  <camisa indice="2">
+    <capa id="capa1" nombre="Torso">
+      <trazo tipo="relleno" color="#23324D" zona="1"/>
+    </capa>
+    <capa id="capa2" nombre="Mangas">
+      <trazo tipo="relleno" color="#DFB462" zona="4" hasta="75"/>
+    </capa>
+    <capa id="capa3" nombre="07" escala="1.35">
+      <texto fuente="Arial" color="#FAFAFA">07</texto>
+    </capa>
+  </camisa>
+  <pantalon>
+    <capa id="capa4" nombre="Capa 1"/>
+  </pantalon>
+  <editor>
+    <paleta principal="#FAFAFA"/>
+  </editor>
+  <historial>
+    <deshacer>
+      <estado>
+        <camisa>
+          <capa ref="capa4"/>
+        </camisa>
+        <pantalon>
+          <capa ref="capa4"/>
+        </pantalon>
+        <seleccion zona="1" activa="true"/>
+      </estado>
+      <estado>
+        <camisa>
+          <capa id="capa5" nombre="Capa 1">
+            <trazo tipo="relleno" color="#23324D" zona="1"/>
+          </capa>
+        </camisa>
+        <pantalon>
+          <capa ref="capa4"/>
+        </pantalon>
+      </estado>
+      <estado>
+        <camisa>
+          <capa ref="capa1"/>
+        </camisa>
+        <pantalon>
+          <capa ref="capa4"/>
+        </pantalon>
+      </estado>
+      <estado>
+        <camisa indice="1">
+          <capa ref="capa1"/>
+          <capa id="capa6" nombre="Capa 2"/>
+        </camisa>
+        <pantalon>
+          <capa ref="capa4"/>
+        </pantalon>
+        <seleccion zona="4" hasta="75" activa="true"/>
+      </estado>
+      <estado>
+        <camisa indice="1">
+          <capa ref="capa1"/>
+          <capa id="capa7" nombre="Capa 2">
+            <trazo tipo="relleno" color="#DFB462" zona="4" hasta="75"/>
+          </capa>
+        </camisa>
+        <pantalon>
+          <capa ref="capa4"/>
+        </pantalon>
+      </estado>
+      <estado>
+        <camisa indice="1">
+          <capa ref="capa1"/>
+          <capa ref="capa2"/>
+        </camisa>
+        <pantalon>
+          <capa ref="capa4"/>
+        </pantalon>
+      </estado>
+      <estado>
+        <camisa indice="2">
+          <capa ref="capa1"/>
+          <capa ref="capa2"/>
+          <capa id="capa8" nombre="07" escala="0.55">
+            <texto fuente="Arial" color="#FAFAFA">07</texto>
+          </capa>
+        </camisa>
+        <pantalon>
+          <capa ref="capa4"/>
+        </pantalon>
+      </estado>
+    </deshacer>
+  </historial>
+</oltl>
