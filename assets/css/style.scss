@@ -3,20 +3,27 @@ sitemap: false
 ---
 @font-face{font-family:Corm;src:url(../fonts/title.woff2)}
 $line:1px solid #383838;
-*{box-sizing:border-box}body{margin:0;background:#191919;color:#f2f2f2;font:15px Arial,sans-serif;color-scheme:dark;user-select:none}
+:root{
+ --ol-accent:{{ site.openlienzo.acento | default: '#dfb462' }};
+ --ol-panel:#191919;--ol-toolbar:#141414;--ol-field:#101010;--ol-line:#383838;
+ --ol-text:#f2f2f2;--ol-muted:#bbb;
+ --ol-selected:color-mix(in srgb,var(--ol-accent) 14%,var(--ol-panel));
+ --ol-highlight:color-mix(in srgb,var(--ol-accent) 75%,white);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--ol-panel);color:var(--ol-text);font:15px Arial,sans-serif;color-scheme:dark;user-select:none}
 header,button,.row,h2,footer,.garment,#hint,#views,#palette,#hint span{display:flex;align-items:center;gap:8px}
 button,input,select{font:inherit;color:inherit;border-radius:6px;background:none;border:none;min-width:0}
 button,select,input[data-tone],input[type=range]{cursor:pointer}
 button{padding:8px;justify-content:center;white-space:nowrap;min-height:36px}
 button:hover,button.active{background:#383838}button:disabled{opacity:.35;cursor:default}
 svg{width:19px;height:19px;stroke-width:1.65;flex:none}
-header{height:68px;padding:0 24px;border-bottom:$line;background:#141414}
+header{height:68px;padding:0 24px;border-bottom:$line;background:var(--ol-toolbar)}
 strong,h2,h1{font:600 26px Corm,Georgia;margin:0}
 strong{font-size:32px;letter-spacing:-1px}#project svg:first-child{width:32px;height:32px;stroke-width:1.15}
 #project{padding-left:0}#project svg:last-child{width:14px}
 .garment{border-left:$line;padding-left:24px;margin-left:16px}
 select{padding:8px;background:#191919}.garment select{background:#141414}
-.spacer{flex:1}.small{flex:.35}#export{background:#b89add;color:#101010;padding:0 16px;height:40px;font-weight:600;margin-left:8px}#export:hover{filter:brightness(1.08)}
+.spacer{flex:1}.small{flex:.35}#export{background:var(--ol-accent);color:#101010;padding:0 16px;height:40px;font-weight:600;margin-left:8px}#export:hover{filter:brightness(1.08)}
 main{height:calc(100dvh - 68px);display:grid;grid-template-columns:clamp(224px,18vw,288px) 1fr clamp(284px,24vw,396px)}
 aside{overflow:auto;scrollbar-width:thin;scrollbar-color:#383838 transparent;background:#191919}
 #left{border-right:$line}#right{border-left:$line}
@@ -59,13 +66,13 @@ article{display:flex;flex-direction:column;background:#101010}
 footer{padding:8px 16px;border-top:$line;background:#191919}
 #library{width:100%;justify-content:start;font:600 21px Corm}#library svg:last-child{margin-left:auto}
 #shelf{overflow:auto;padding:8px;background:#191919;display:flex;gap:8px;border-top:$line}#shelf button{flex-direction:column;font-size:12px;border:$line;min-width:88px}#shelf canvas{width:64px;height:56px}
-[hidden],#mobileTools,#mobileLayers{display:none!important}
+[hidden]{display:none!important}
 dialog{background:#191919;border:$line;border-radius:12px;width:Min(420px,94vw);padding:24px;color:#eee}
 dialog::backdrop{background:#0009}dialog h2{font-size:30px}dialog button:not(.close){border:$line;width:100%;margin-top:8px}
 dialog p{color:#ccc;line-height:1.55}dialog input[data-tone]{height:44px}
 @media(max-height:820px){section{padding:8px 16px}#tools button{height:36px}#sv{height:11vh;margin:8px 0}#layers>div{height:44px}#layers canvas{width:32px;height:32px}h2{font-size:23px}}
 @media(max-width:1050px){#hint{gap:8px;font-size:11px}#hint span:last-child{display:none}#views button{font-size:0;gap:0}}
-@media(max-width:880px){header{height:56px;padding:0 8px;gap:4px}main{display:block;height:calc(100dvh - 56px)}article{height:100%}aside{display:none;position:absolute;z-index:4;top:56px;bottom:60px;width:260px}#right{right:0}aside.show{display:block}#mobileTools,#mobileLayers{display:flex!important}#library{font-size:0;gap:0;width:auto;margin-right:auto}#library svg:last-child,.small,#export span,.garment svg{display:none}strong{font-size:23px}.garment{margin:0;padding:0;border:0}#export{margin:0;padding:8px}header button{padding:4px}#nav{right:8px}#views{left:8px}#sv{height:100px}}
+@media(max-width:880px){header{height:56px;padding:0 8px;gap:4px}main{display:block;height:calc(100dvh - 56px)}article{height:100%}aside{display:none;position:absolute;z-index:4;top:56px;bottom:60px;width:260px}#right{right:0}aside.show{display:block}#library{font-size:0;gap:0;width:auto;margin-right:auto}#library svg:last-child,.small,#export span,.garment svg{display:none}strong{font-size:23px}.garment{margin:0;padding:0;border:0}#export{margin:0;padding:8px}header button{padding:4px}#nav{right:8px}#views{left:8px}#sv{height:100px}}
 @media(max-width:580px){strong,#project svg:last-child{display:none}.garment select{font-size:13px;padding:4px}header svg{width:17px}#project svg:first-child{width:24px}}
 #cursor{pointer-events:none;position:absolute;transform:translate(-50%,-50%);border:1px solid white;box-shadow:0 0 0 1px #0007;border-radius:50%}
 #actions svg{width:16px}
@@ -177,13 +184,13 @@ summary{padding:16px;cursor:pointer;font-size:14px;color:#ccc}
 body.focus main{display:block;height:100dvh}body.focus article{height:100%}
 body.focus header,body.focus aside,body.simple #layerOps,body.simple #mapUV,body.simple #blend,body.simple #options details,body.simple #zones .row:first-of-type{display:none}
 body.focus #wide{background:#383838}
-body.focus #mobileTools,body.focus #mobileLayers{display:none!important}
+
 #cloth,#extract,#wide{color:#ddd}
 #library{font-size:20px}
 #library svg:last-child{margin-left:0}
 @media(max-width:1140px){#cloth span,#extract span,#draft{display:none}footer{gap:4px;padding:8px}#library{font:14px Arial}}
 @media(max-width:960px){#library{font-size:0;gap:0}#work{display:none}#library svg:last-child{display:none}}
-@media(max-width:880px){aside.show{width:100%;height:auto;max-height:52dvh;top:auto;bottom:54px;border-top:$line;border-radius:16px 16px 0 0;box-shadow:0 -12px 24px #0004}#tools{grid-template-columns:repeat(8,1fr)}#left section{padding:8px 16px}#frame button{min-height:19px;width:19px;height:19px}#tools button{height:40px;padding:4px}#shelf{bottom:54px}#mobileTools,#mobileLayers{font-size:13px}#wide,#cloth,#extract{padding:4px}#mobileLayers.active,#mobileTools.active{box-shadow:inset 0 -2px #eee}#layers input[type=checkbox]{width:18px;height:18px}}
+@media(max-width:880px){aside.show{width:100%;height:auto;max-height:52dvh;top:auto;bottom:54px;border-top:$line;border-radius:16px 16px 0 0;box-shadow:0 -12px 24px #0004}#tools{grid-template-columns:repeat(8,1fr)}#left section{padding:8px 16px}#frame button{min-height:19px;width:19px;height:19px}#tools button{height:40px;padding:4px}#shelf{bottom:54px}#wide,#cloth,#extract{padding:4px}#layers input[type=checkbox]{width:18px;height:18px}}
 #snapx{width:1px;top:12%;bottom:12%}#snapy{height:1px;left:12%;right:12%}
 #layers span{min-width:0}
 #layers>div{gap:4px}
@@ -191,7 +198,7 @@ body.focus #mobileTools,body.focus #mobileLayers{display:none!important}
 #actions button{padding:4px}
 #options input[type=checkbox],dialog input[type=checkbox]{accent-color:#eee}
 #modal #adjustView,#modal #cropView{max-width:100%;height:auto}
-@media(max-width:540px){#draft{display:none}#library{min-width:32px}footer{gap:4px}#wide,#cloth,#extract{min-width:32px}#mobileTools,#mobileLayers{padding:4px}}
+@media(max-width:540px){#draft{display:none}#library{min-width:32px}footer{gap:4px}#wide,#cloth,#extract{min-width:32px}}
 #modal:has(#loom),#modal:has(#sewGrid){width:Min(560px,96vw);max-height:94dvh}
 #modal #fabricView,#sewPreview{width:100%;height:auto;display:block;background:repeating-conic-gradient(#424242 0% 25%,#333 0% 50%) 0 0 / 16px 16px;border-radius:8px}
 #sewPreview{margin-bottom:16px}
@@ -238,7 +245,7 @@ body.simple #layerOps.editable button:nth-child(n+4){display:none}
 #modal .projectName{margin:8px 0 16px;color:#b6b6b6}
 #modal .projectName input{color:#f2f2f2}
 #modal #suggestName{width:auto;margin:0;padding:8px;color:#dfb462}
-#modal #saveProject{background:{{ site.openlienzo.acento | default: '#dfb462' }};color:#101010;font-weight:600}
+#modal #saveProject{background:var(--ol-accent);color:#101010;font-weight:600}
 #modal .projectNote{display:block;color:#bbb;line-height:1.4;margin:8px 0 12px}
 #modal:has(#oltlSource){width:Min(920px,96vw)}
 #modal #oltlSource{display:block;box-sizing:border-box;width:100%;height:52dvh;resize:vertical;padding:12px;border:1px solid #575757;border-radius:8px;background:#111;color:#eee;font:14px/1.55 monospace;tab-size:2;white-space:pre;overflow:auto}
@@ -266,7 +273,7 @@ body.simple #layerOps.editable button:nth-child(n+4){display:none}
 @media(max-width:600px){#directLabel{white-space:normal;min-width:88px}#saveFile,#moreExport{padding:4px}header{gap:0}header button{padding:4px}#project{padding-right:4px}#piece{max-width:124px}}
 @media(max-width:380px){#piece{max-width:96px}#pieceIcon{display:none}}
 
-#export {background: {{ site.openlienzo.acento | default: '#c1a6db' }};}
+
 input[data-tone]{color:transparent!important;font-size:0;appearance:none;box-shadow:inset 0 0 0 1px #ffffff30}
 input[data-tone]:hover{outline:1px solid #ddd}
 #croma{width:Min(384px,94vw);max-height:94dvh;padding:24px;border-radius:16px;box-shadow:0 16px 64px #0009}
@@ -289,7 +296,7 @@ input[data-tone]:hover{outline:1px solid #ddd}
 #croma .readout label{margin:0 8px 0 16px;font-size:12px}
 #croma #toneHex{font:16px monospace;margin:0;height:40px;text-transform:uppercase}
 #croma [aria-invalid=true]{outline:1px solid #e58e8e}
-#croma #chromApply{background:{{ site.openlienzo.acento | default: '#dfb462' }};color:#161616;font-weight:600}
+#croma #chromApply{background:var(--ol-accent);color:#161616;font-weight:600}
 @media(max-width:400px),(max-height:620px){#croma{padding:16px}#croma h2{font-size:24px}#croma .disc{margin:16px auto}}
 #finishMode{background:#303030;padding:8px;font-size:13px;cursor:pointer}
 #loomBody small{display:block;margin:8px 0 16px;color:#bbb;line-height:1.45}
