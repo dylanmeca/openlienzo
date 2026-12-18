@@ -1,0 +1,108 @@
+<dialog id="fm-main" class="fm" aria-labelledby="fm-title">
+  <div class="fm-head">
+    <h2 id="fm-title"><i data-lucide="folder-open"></i>Mis archivos</h2>
+    <div id="fm-searchbox"><i data-lucide="search"></i><input type="search" id="fm-search" placeholder="Buscar archivos y notas" aria-label="Buscar archivos y notas" autocomplete="off"></div>
+    <button id="fm-devices" title="Dispositivos" aria-label="Dispositivos"><i data-lucide="monitor-smartphone"></i><span>Dispositivos</span></button>
+    <button id="fm-close" title="Cerrar administrador" aria-label="Cerrar administrador" autofocus><i data-lucide="x"></i></button>
+  </div>
+  <div id="fm-browser">
+    <div class="fm-side">
+      <div class="fm-create">
+        <button class="fm-primary" id="fm-upload"><i data-lucide="upload"></i>Subir archivos</button>
+        <input type="file" id="fm-input" multiple hidden>
+        <button id="fm-new"><i data-lucide="notebook-pen"></i>Nueva nota</button>
+      </div>
+      <nav aria-label="Carpetas" id="fm-categories">
+        <button data-filter="all" aria-pressed="true"><i data-lucide="folder"></i>Todos <span></span></button>
+        <button data-filter="images"><i data-lucide="images"></i>Imágenes <span></span></button>
+        <button data-filter="notes"><i data-lucide="sticky-note"></i>Notas <span></span></button>
+        <button data-filter="other"><i data-lucide="files"></i>Otros <span></span></button>
+        <button data-filter="received"><i data-lucide="inbox"></i>Recibidos <span></span></button>
+      </nav>
+      <div id="fm-storage"><i data-lucide="hard-drive"></i><div>Este navegador<span id="fm-space"></span></div></div>
+    </div>
+    <div class="fm-content">
+      <div class="fm-tools">
+        <input type="checkbox" id="fm-all" title="Seleccionar todos" aria-label="Seleccionar todos">
+        <span id="fm-count"></span>
+        <select id="fm-sort" aria-label="Ordenar por">
+          <option value="date">Recientes</option><option value="name">Nombre</option><option value="size">Tamaño</option>
+        </select>
+        <div class="fm-switch">
+          <button id="fm-grid" title="Vista de iconos" aria-label="Vista de iconos" aria-pressed="true"><i data-lucide="layout-grid"></i></button>
+          <button id="fm-list" title="Vista de lista" aria-label="Vista de lista" aria-pressed="false"><i data-lucide="list"></i></button>
+        </div>
+      </div>
+      <div id="fm-items" role="group" aria-label="Archivos"></div>
+      <div id="fm-empty" hidden>
+        <div class="fm-illustration" aria-hidden="true"><i data-lucide="file-text"></i><i data-lucide="image"></i><i data-lucide="music"></i></div>
+        <h3 id="fm-emptyTitle"></h3>
+        <p id="fm-emptyHint"></p>
+        <button id="fm-emptyAction"></button>
+      </div>
+    </div>
+  </div>
+  <div id="fm-viewer" hidden>
+    <div class="fm-tools">
+      <button id="fm-back"><i data-lucide="arrow-left"></i>Volver</button>
+      <b id="fm-filename"></b><span id="fm-index"></span>
+    </div>
+    <div class="fm-stage">
+      <button id="fm-prev" title="Anterior (←)" aria-label="Anterior"><i data-lucide="chevron-left"></i></button>
+      <div id="fm-preview"></div>
+      <button id="fm-next" title="Siguiente (→)" aria-label="Siguiente"><i data-lucide="chevron-right"></i></button>
+    </div>
+    <div id="fm-info"></div>
+  </div>
+  <div id="fm-message" role="status"></div>
+  <div class="fm-actions">
+    <div id="fm-hint" aria-live="polite"></div>
+    <div class="fm-commands">
+      <button id="fm-view" aria-label="Ver" title="Ver (Espacio)"><i data-lucide="eye"></i><span>Ver</span></button>
+      <button id="fm-edit" aria-label="Renombrar" title="Renombrar (F2)"><i data-lucide="pencil"></i></button>
+      <button id="fm-download" aria-label="Descargar" title="Descargar"><i data-lucide="download"></i><span>Descargar</span></button>
+      <button id="fm-send" aria-label="Enviar" title="Enviar a otro dispositivo"><i data-lucide="send"></i><span>Enviar</span></button>
+      <button id="fm-delete" aria-label="Eliminar" title="Eliminar (Supr)"><i data-lucide="trash-2"></i></button>
+    </div>
+    <button id="fm-add" class="fm-primary" disabled><i data-lucide="image-plus"></i>Añadir al editor</button>
+  </div>
+  <div id="fm-drop" hidden><i data-lucide="upload"></i>Suelta aquí tus archivos</div>
+</dialog>
+
+<dialog id="fm-form" class="fm fm-popup" aria-labelledby="fm-formTitle">
+  <form id="fm-fields">
+    <h2 id="fm-formTitle"></h2>
+    <p id="fm-confirm"></p>
+    <label id="fm-nameLabel">Nombre<input id="fm-name" autocomplete="off" maxlength="255"></label>
+    <label id="fm-textLabel">Contenido<textarea id="fm-text" rows="9" maxlength="65536" placeholder="Escribe tu nota…"></textarea></label>
+    <div id="fm-formError" role="alert"></div>
+    <div class="fm-row"><button type="button" id="fm-cancel">Cancelar</button><button type="submit" id="fm-save" class="fm-primary">Guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="fm-link" class="fm fm-popup" aria-labelledby="fm-linkTitle">
+  <h2 id="fm-linkTitle">Dispositivos<button id="fm-hideLink" title="Volver a mis archivos" aria-label="Volver a mis archivos"><i data-lucide="x"></i></button></h2>
+  <div class="fm-idcard">
+    <label for="fm-code">ID de esta pestaña</label>
+    <div><input id="fm-code" readonly><button id="fm-copy" title="Copiar ID" aria-label="Copiar ID"><i data-lucide="copy"></i></button></div>
+  </div>
+  <p id="fm-state" role="status"></p>
+  <form id="fm-pair">
+    <label for="fm-remote">ID del otro dispositivo</label>
+    <div class="fm-row"><input type="text" id="fm-remote" maxlength="12" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="XXXX-XXXX" required>
+      <button class="fm-primary" id="fm-call">Conectar</button></div>
+    <p>Abre Dispositivos en ambos equipos. Escribe el ID en uno y acepta la conexión en el otro. Comparte tu ID solo con personas de confianza.</p>
+  </form>
+  <div id="fm-transfer" hidden>
+    <div id="fm-summary"></div>
+    <ul id="fm-manifest"></ul>
+    <progress id="fm-progress" max="1" value="0" aria-label="Progreso de transferencia" hidden></progress>
+  </div>
+  <div id="fm-result" role="status"></div>
+  <div class="fm-row">
+    <button id="fm-stop">Desconectar</button>
+    <button id="fm-reject" hidden>Rechazar</button>
+    <button id="fm-accept" class="fm-primary" hidden>Aceptar</button>
+  </div>
+  <p class="fm-fine">PeerJS usa Internet para conectar los equipos. Solo se envían los elementos que elijas. Al cerrar Mis archivos se corta la conexión.</p>
+</dialog>
